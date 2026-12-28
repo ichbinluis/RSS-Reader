@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>FrontPage RSS</title>
-<script src="https://cdn.jsdelivr.net/npm/@mozilla/readability@0.5.0/Readability.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mozilla/readability@0.6.0/Readability.js" integrity="sha384-e+TY0H9ZOYdOLMJKCM3iXGmTbjVVh+PJ+GTEKuGjQY0+bsSOJohq+GWUAmhGjKOi" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.2/dist/purify.min.js" integrity="sha384-Zde7GXYEqivtf6MDEdlJYlSvFw8HvMuFNe97MxA/ZaALvsMNSB/+vUheqcIZyTlL" crossorigin="anonymous"></script>
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -15,9 +16,11 @@
     --glass-hover: rgba(100,160,255,0.15);
     --glass-active: rgba(100,160,255,0.28);
     --text-primary: rgba(255,255,255,0.95);
-    --text-secondary: rgba(255,255,255,0.60);
-    --text-muted: rgba(255,255,255,0.35);
+    --text-secondary: rgba(255,255,255,0.90);
+    --text-muted: rgba(255,255,255,0.82);
     --accent: #5b9ee0;
+    --accent-strong: #2a6fb5;   /* white text on it, or it on white, stays readable */
+    --accent-light: #dcebfc;    /* accent-tinted text on the glass panels */
     --accent-dim: rgba(91,158,224,0.14);
     --khaki: #7ba7d0;
     --khaki-dim: rgba(123,167,208,0.14);
@@ -98,7 +101,7 @@
     color: var(--text-primary);
     padding: 2px 4px;
   }
-  .logo em { color: #e53e3e; font-style: normal; font-weight: 600; }
+  .logo em { color: #ffb8b8; font-style: normal; font-weight: 700; }
   .icon-btn {
     flex-shrink: 0;
     width: 30px; height: 30px; border-radius: 9px;
@@ -122,7 +125,7 @@
     user-select: none;
   }
   .nav-item:hover { background: var(--glass-hover); color: var(--text-primary); }
-  .nav-item.active { background: var(--glass-active); color: var(--text-primary); border-color: var(--glass-border); }
+  .nav-item.active { background: var(--glass-active); color: #fff; border-color: var(--glass-border); }
   .nav-item .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
   .feed-favicon { width: 14px; height: 14px; border-radius: 3px; flex-shrink: 0; object-fit: contain; }
   .item-favicon { width: 11px; height: 11px; border-radius: 2px; object-fit: contain; vertical-align: -1px; margin-right: 3px; }
@@ -151,7 +154,7 @@
     color: var(--text-muted); font-size: 12px;
     display: none; align-items: center; justify-content: center;
   }
-  .feed-row:hover .feed-folder-btn { display: flex; }
+  @media (hover: hover) { .feed-row:hover .feed-folder-btn { display: flex; } }
   .feed-folder-btn:hover { background: var(--glass-hover); color: var(--text-secondary); }
   .folder-rename {
     flex-shrink: 0; width: 18px; height: 18px; border-radius: 5px;
@@ -159,16 +162,29 @@
     color: var(--text-muted);
     display: none; align-items: center; justify-content: center;
   }
-  .folder-header:hover .folder-rename { display: flex; }
+  @media (hover: hover) { .folder-header:hover .folder-rename { display: flex; } }
+  /* One button per row that opens the feed's options; touch screens have no hover */
+  .feed-more {
+    display: none; align-items: center; justify-content: center;
+    flex-shrink: 0; width: 44px; height: 44px; margin: -8px -10px -8px 0;
+    border: none; background: transparent; cursor: pointer; color: var(--text-secondary);
+  }
+  @media (hover: none) {
+    .feed-more { display: flex; }
+    .nav-item.feed-row, .folder-header { min-height: 44px; }
+    .folder-rename {
+      display: flex; width: 44px; height: 44px; margin: -7px -8px -7px 0;
+    }
+  }
   .folder-rename:hover { background: var(--glass-hover); color: var(--text-secondary); }
   .nav-item .badge {
-    margin-left: auto; font-size: 10.5px; color: var(--text-muted);
-    background: rgba(100,160,255,0.1); padding: 1px 6px; border-radius: 20px;
+    margin-left: auto; font-size: 10.5px; color: #fff;
+    background: rgba(15,27,45,0.22); padding: 1px 6px; border-radius: 20px;
   }
   /* Notification-style badge: count of new (unread) articles per feed */
   .nav-item .badge-new {
     font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.9);
-    background: var(--accent); padding: 1px 6px; border-radius: 20px;
+    background: var(--accent-strong); padding: 1px 6px; border-radius: 20px;
     min-width: 17px; text-align: center; flex-shrink: 0;
   }
   .nav-item svg { width: 14px; height: 14px; flex-shrink: 0; opacity: 0.7; }
@@ -214,7 +230,7 @@
     transition: all 0.15s; user-select: none;
   }
   .filter-btn:hover { color: var(--text-secondary); background: var(--glass-hover); }
-  .filter-btn.active { background: var(--accent-dim); color: var(--accent); border-color: rgba(91,158,224,0.35); }
+  .filter-btn.active { background: var(--accent-strong); color: #fff; border-color: var(--accent); }
   .articles-scroll { overflow-y: auto; flex: 1; }
   .articles-scroll::-webkit-scrollbar { width: 3px; }
   .articles-scroll::-webkit-scrollbar-thumb { background: rgba(100,160,255,0.2); border-radius: 2px; }
@@ -226,16 +242,17 @@
   }
   .article-item:hover { background: var(--glass-hover); }
   .article-item.selected { background: var(--glass-active); }
-  .item-source { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 5px; filter: brightness(2) saturate(0.8); }
+  .item-source { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 5px; }
   .item-title {
     font-size: 13px; line-height: 1.45; color: var(--text-primary);
     margin-bottom: 5px;
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   }
-  .article-item:not(.unread) .item-title { color: var(--text-secondary); }
+  .article-item.unread .item-title { font-weight: 600; }
+  .article-item.selected :is(.item-source, .item-title, .item-time) { color: #fff !important; }
   .item-footer { display: flex; align-items: center; gap: 8px; }
   .item-time { font-size: 11px; color: var(--text-muted); }
-  .unread-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+  .unread-dot { width: 6px; height: 6px; border-radius: 50%; background: #9fd0ff; flex-shrink: 0; }
 
   /* ── Reader ── */
   .reader {
@@ -312,7 +329,7 @@
     display: none; align-items: center; justify-content: center;
     font-family: var(--font-sf);
   }
-  .feed-row:hover .feed-remove { display: flex; }
+  @media (hover: hover) { .feed-row:hover .feed-remove { display: flex; } }
   .feed-remove:hover { background: rgba(248,113,113,0.18); color: #f87171; }
 
   /* Refresh status line */
@@ -341,6 +358,7 @@
   }
   .modal-overlay.open { display: flex; animation: fadeUp 0.18s ease; }
   .modal {
+    background: rgba(30,48,76,0.86);
     width: 380px; max-width: calc(100vw - 40px);
     padding: 22px; display: flex; flex-direction: column; gap: 12px;
   }
@@ -357,9 +375,12 @@
   .field input:focus, .field select:focus { border-color: var(--accent); }
   .field input::placeholder { color: var(--text-muted); }
   .field select { appearance: none; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235b9ee0' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 28px; }
-  .field select option { background: #C0C2C9; }
+  .field select option { background: #24354f; color: #fff; }
   .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
-  .modal-error { font-size: 12px; color: #f87171; min-height: 14px; }
+    .modal .btn { color: #fff; background: transparent; }
+  .modal .btn-primary { background: var(--accent-strong); border-color: var(--accent); }
+  .modal .btn-danger { margin-right: auto; color: #ffb8b8; border-color: rgba(255,184,184,0.4); background: transparent; }
+  .modal-error { font-size: 12px; color: #ffb8b8; min-height: 14px; }
 
   /* Full article content */
   .full-article { font-size: 15px; line-height: 1.72; color: rgba(20,14,6,0.84); }
@@ -390,7 +411,7 @@
     height: 52px; flex-shrink: 0;
     border-bottom: 1px solid var(--glass-border);
   }
-  .mobile-topbar .logo { font-size: 18px; }
+  .mobile-topbar .logo { font-size: 19px; }
   .mobile-reader-bar {
     display: none;
     align-items: center; gap: 10px;
@@ -422,7 +443,7 @@
       z-index: 200;
       border-radius: 0 22px 22px 0;
       /* Solid bg — avoids iOS backdrop-filter compositing bugs */
-      background: #C0C2C9;
+      background: #24354f;
       backdrop-filter: none; -webkit-backdrop-filter: none;
       /* Layout */
       display: flex; flex-direction: column; overflow: hidden;
@@ -506,8 +527,9 @@
   /* Reader pane */
   .glass.reader {
     --pane-primary:   rgba(20,14,6,0.90);
-    --pane-secondary: rgba(20,14,6,0.55);
-    --pane-muted:     rgba(20,14,6,0.38);
+    --pane-secondary: rgba(20,14,6,0.72);
+    --pane-muted:     rgba(20,14,6,0.64);
+    --accent:         var(--accent-strong);
     --pane-hover:     rgba(20,14,6,0.05);
     --pane-active:    rgba(20,14,6,0.09);
     --pane-border:    rgba(20,14,6,0.10);
@@ -526,7 +548,12 @@
   .glass.reader .btn { color: var(--pane-secondary); border-color: var(--pane-border); background: transparent; }
   .glass.reader .btn:hover { color: var(--pane-primary); background: var(--pane-hover); }
   .glass.reader .btn-primary { color: var(--accent); background: var(--accent-dim); border-color: rgba(91,158,224,0.35); }
-  .glass.reader .btn-star.starred { color: var(--khaki); }
+  .glass.reader .btn-star.starred { color: var(--accent); }
+
+  /* Reader pane is white: keep article headings, captions and the mobile Back icon dark */
+  .glass.reader .full-article :is(h1,h2,h3,h4) { color: var(--pane-primary); }
+  .glass.reader .full-article figcaption { color: var(--pane-muted); }
+  .glass.reader .mobile-reader-bar .icon-btn { color: var(--pane-secondary); border-color: var(--pane-border); }
 </style>
 </head>
 <body>
@@ -537,9 +564,10 @@
   <div class="orb orb3"></div>
 </div>
 
-<div class="sidebar-backdrop" id="sidebar-backdrop" onclick="closeSidebar()"></div>
-
 <div class="app">
+
+  <!-- Inside .app so the open menu can sit above it -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop" onclick="closeSidebar()"></div>
 
   <!-- Mobile top bar -->
   <div class="glass mobile-topbar" id="mobile-topbar">
@@ -683,6 +711,7 @@
     </div>
     <div class="modal-error" id="fm-error"></div>
     <div class="modal-actions">
+      <button class="btn btn-danger" id="fm-danger" style="display:none"></button>
       <button class="btn" onclick="closeFolderModal()">Cancel</button>
       <button class="btn btn-primary" id="fm-confirm" onclick="confirmFolderModal()">OK</button>
     </div>
@@ -692,11 +721,12 @@
 <script>
 // ─────────────────────────────────────────────────────────────
 //  GlassRSS — live client-side reader
-//  Storage: localStorage   Fetch: public CORS proxies (fallback chain)
+//  Storage: localStorage   Fetch: own proxy first, public CORS proxies as fallback
 // ─────────────────────────────────────────────────────────────
 
 const FKEY = 'glassrss.feeds.v1';     // saved feed list
 const SKEY = 'glassrss.state.v1';     // per-article read/starred, keyed by link
+const STARS = 'glassrss.starred.v1';  // full copies of starred articles, keyed by link
 const FLDR = 'glassrss.folders.v1';   // custom folder names
 const REFRESH_MS = 15 * 60 * 1000;    // auto-refresh interval while open
 
@@ -713,13 +743,25 @@ const DEFAULT_FEEDS = [
 
 const PALETTE = ['#5b9ee0','#c8b78a','#8fa9c4','#3f6fa8','#9caf88','#b08d57','#7ba7d0','#d0b97f'];
 
+// Your own Cloudflare Worker (see worker.js), e.g. 'https://frontpage-proxy.you.workers.dev'.
+// Leave empty to use only the public proxies.
+const OWN_PROXY = '';
+const ownProxy = OWN_PROXY
+  ? [(u) => `${OWN_PROXY.replace(/\/+$/, '')}/?url=${encodeURIComponent(u)}`]
+  : [];
+
+const MAX_CONCURRENT = 3;      // feeds fetched at once; more trips proxy rate limits
+const RETRY_DELAY_MS = 1200;   // pause before the single retry of a failed feed
+
 const PROXIES = [
+  ...ownProxy,
   (u) => `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(u)}`,
   (u) => `https://api.codetabs.com/v1/proxy/?quest=${encodeURIComponent(u)}`,
 ];
 
 // General-purpose CORS proxies for fetching raw HTML (rss2json returns JSON, not HTML)
 const ARTICLE_PROXIES = [
+  ...ownProxy,
   (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
   (u) => `https://api.codetabs.com/v1/proxy/?quest=${encodeURIComponent(u)}`,
   (u) => `https://thingproxy.freeboard.io/fetch/${encodeURIComponent(u)}`,
@@ -732,6 +774,7 @@ let currentView = 'all';     // 'all' | 'unread' | 'starred' | 'feed:<id>' | 'fo
 let currentFilter = 'all';   // 'all' | 'unread' | 'today'
 let currentId = null;
 let refreshing = false;
+let refreshQueued = false;   // a feed was added while a refresh was running
 const collapsedFolders = new Set();
 let dragFeedId = null;
 const failedFeeds = new Set();
@@ -748,6 +791,18 @@ function esc(s) {
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
+
+// Quote a value as a JS string literal inside an inline event handler attribute.
+// esc() alone is not enough there: the browser decodes &#39; back to ' before running it.
+function jsArg(s) { return esc(JSON.stringify(String(s ?? ''))); }
+
+// Feed links are untrusted; allow only web addresses (no javascript: links).
+function webUrl(s) {
+  const u = String(s || '').trim();
+  return /^https?:\/\//i.test(u) ? u : '';
+}
+
+const sleep = (ms) => new Promise(done => setTimeout(done, ms));
 
 function decodeEntities(str) {
   const t = document.createElement('textarea');
@@ -803,11 +858,15 @@ function saveCustomFolders() {
 }
 // ── Folder mini-modal ─────────────────────────────────────────
 let _fmCallback = null;
-function openFolderModal({ title, label, placeholder, value, confirmText, useSelect, selectOptions, selectValue, callback }) {
+function openFolderModal({ title, label, placeholder, value, confirmText, useSelect, selectOptions, selectValue, danger, callback }) {
   document.getElementById('fm-title').textContent = title;
   document.getElementById('fm-confirm').textContent = confirmText || 'OK';
   document.getElementById('fm-error').textContent = '';
   _fmCallback = callback;
+  const dangerBtn = document.getElementById('fm-danger');
+  dangerBtn.style.display = danger ? '' : 'none';
+  dangerBtn.textContent = danger ? danger.label : '';
+  dangerBtn.onclick = danger ? danger.action : null;
   if (useSelect) {
     document.getElementById('fm-input-group').style.display = 'none';
     document.getElementById('fm-select-group').style.display = '';
@@ -878,6 +937,28 @@ function patchState(id, patch) {
   try { localStorage.setItem(SKEY, JSON.stringify(m)); } catch (e) {}
 }
 
+// Starred articles are kept in full, because publishers drop old items from their feeds.
+function loadStars() {
+  try { return JSON.parse(localStorage.getItem(STARS)) || {}; } catch (e) { return {}; }
+}
+function saveStars(list) {
+  const m = loadStars();
+  for (const a of list) {
+    if (a.starred) { const { archived, ...copy } = a; m[a.id] = copy; }
+    else delete m[a.id];
+  }
+  try { localStorage.setItem(STARS, JSON.stringify(m)); } catch (e) {
+    console.warn('[FrontPageRSS] Could not save starred articles:', e.message);
+  }
+}
+// Starred articles no longer in any loaded feed. They appear only in the Starred view.
+function archivedStars(liveIds) {
+  const state = loadState();
+  return Object.values(loadStars())
+    .filter(a => !liveIds.has(a.id))
+    .map(a => ({ ...a, archived: true, starred: true, unread: !(state[a.id] || {}).read }));
+}
+
 // ── Feed parsing (RSS 2.0 + Atom) ────────────────────────────
 
 function firstText(el, names) {
@@ -939,93 +1020,107 @@ function parseFeed(xmlText) {
 
 // ── Networking ───────────────────────────────────────────────
 
-async function fetchViaProxy(url) {
+// Try each proxy in turn. `read` turns the response text into a result, and throws
+// if the text is unusable, so an error page from one proxy falls through to the next.
+async function fetchVia(proxies, url, read) {
   let lastErr;
-  for (const build of PROXIES) {
+  for (const build of proxies) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 15000);
     try {
       const res = await fetch(build(url), { cache: 'no-store', signal: controller.signal });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const text = await res.text();
-      if (text && text.trim().length > 50) return text;
-      throw new Error('Empty response');
+      if (!text || text.trim().length <= 50) throw new Error('Empty response');
+      return read(text);
     } catch (e) { lastErr = e; } finally { clearTimeout(timer); }
   }
   throw lastErr || new Error('All proxies failed');
 }
 
-async function fetchArticleHtml(url) {
-  let lastErr;
-  for (const build of ARTICLE_PROXIES) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 15000);
-    try {
-      const res = await fetch(build(url), { cache: 'no-store', signal: controller.signal });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const text = await res.text();
-      if (text && text.trim().length > 50) return text;
-      throw new Error('Empty response');
-    } catch (e) { lastErr = e; } finally { clearTimeout(timer); }
-  }
-  throw lastErr || new Error('All proxies failed');
+const fetchFeed = (url) => fetchVia(PROXIES, url, parseFeed);
+const fetchArticleHtml = (url) => fetchVia(ARTICLE_PROXIES, url, (text) => text);
+
+async function fetchFeedWithRetry(url) {
+  try { return await fetchFeed(url); }
+  catch (e) { await sleep(RETRY_DELAY_MS); return fetchFeed(url); }
+}
+
+// Run `work` over `items`, at most `limit` at a time.
+async function runLimited(items, limit, work) {
+  const queue = [...items];
+  await Promise.all(Array.from({ length: Math.min(limit, queue.length) }, async () => {
+    while (queue.length) await work(queue.shift());
+  }));
 }
 
 async function refreshAll() {
-  if (refreshing || feeds.length === 0) { renderAll(); return; }
+  if (refreshing) { refreshQueued = true; return; }
+  if (feeds.length === 0) { renderAll(); return; }
   refreshing = true;
   setRefreshing(true);
   setStatus('Refreshing…', true);
 
-  const state = loadState();
   const collected = [];
   const failed = [];
+  let loaded = 0;
   failedFeeds.clear();
 
   try {
-    await Promise.all(feeds.map(async (f) => {
+    await runLimited(feeds, MAX_CONCURRENT, async (f) => {
       try {
-        const xml = await fetchViaProxy(f.url);
-        const parsed = parseFeed(xml);
+        const parsed = await fetchFeedWithRetry(f.url);
         if (f.autoName && parsed.title) { f.name = parsed.title; f.autoName = false; }
         for (const it of parsed.items) {
-          const link = it.link || '';
-          const id = link || (f.id + ':' + it.title);
-          const st = state[id] || {};
+          const link = webUrl(it.link);
           collected.push({
-            id, feedId: f.id, feedName: f.name, feedColor: f.color, feedUrl: f.url,
+            id: link || (f.id + ':' + it.title),
+            feedId: f.id, feedName: f.name, feedColor: f.color, feedUrl: f.url,
             title: it.title || '(untitled)',
             summary: stripHTML(it.summary).slice(0, 4000),
             url: link,
             date: Date.parse(it.date) || null,
-            unread: !st.read,
-            starred: !!st.starred,
           });
         }
+        loaded++;
       } catch (e) {
         console.error('[FrontPageRSS] Failed to load feed:', f.name, f.url, e);
         failed.push(f.name + ' (' + (e && e.message ? e.message : 'unknown') + ')');
         failedFeeds.add(f.id);
+        // Keep what we already had from this feed
+        collected.push(...articles.filter(a => a.feedId === f.id && !a.archived));
       }
-    }));
+    });
 
-    // Dedupe by id, newest first
+    // Dedupe by id, newest first. Feeds removed during the refresh are dropped, and
+    // read/starred is applied last so changes made during the refresh are kept.
+    const state = loadState();
+    const feedIds = new Set(feeds.map(f => f.id));
     const map = new Map();
-    for (const a of collected) map.set(a.id, a);
-    articles = [...map.values()].sort((a, b) => (b.date || 0) - (a.date || 0));
+    for (const a of collected) {
+      if (!feedIds.has(a.feedId)) continue;
+      const st = state[a.id] || {};
+      map.set(a.id, { ...a, unread: !st.read, starred: !!st.starred });
+    }
+    saveStars([...map.values()].filter(a => a.starred));
+    articles = [...map.values(), ...archivedStars(map)].sort((a, b) => (b.date || 0) - (a.date || 0));
     saveFeeds();
   } finally {
     refreshing = false;
     setRefreshing(false);
-    renderAll();
+    // Leave an open article alone, so a refresh never interrupts reading
+    renderSidebar();
+    renderList();
+    if (currentId && !articles.some(a => a.id === currentId)) resetReader();
 
-    if (collected.length === 0 && failed.length) {
+    if (loaded === 0 && failed.length) {
       setStatus('Could not load feeds — check connection or proxy', false);
     } else if (failed.length) {
       setStatus('Updated ' + clockNow() + ' · failed: ' + failed.join(', '), false);
     } else {
       setStatus('Updated ' + clockNow(), false);
     }
+    if (refreshQueued) { refreshQueued = false; refreshAll(); }
   }
 }
 
@@ -1044,9 +1139,8 @@ function setRefreshing(on) {
 // ── Derived data ─────────────────────────────────────────────
 
 function visibleArticles() {
-  let list = articles;
-  if (currentView === 'starred') list = list.filter(a => a.starred);
-  else if (currentView === 'unread') list = list.filter(a => a.unread);
+  let list = articles.filter(a => currentView === 'starred' ? a.starred : !a.archived);
+  if (currentView === 'unread') list = list.filter(a => a.unread);
   else if (currentView.startsWith('feed:')) {
     const id = currentView.slice(5);
     list = list.filter(a => a.feedId === id);
@@ -1074,17 +1168,17 @@ function renderAll() {
 
 function renderSidebar() {
   const views = [
-    { key: 'all',     label: 'All articles', tint: 'var(--accent)', count: articles.length,
+    { key: 'all',     label: 'All articles', count: articles.filter(a => !a.archived).length,
       icon: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>' },
-    { key: 'unread',  label: 'Unread', tint: 'var(--accent)', count: articles.filter(a => a.unread).length,
+    { key: 'unread',  label: 'Unread', count: articles.filter(a => a.unread && !a.archived).length,
       icon: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>' },
-    { key: 'starred', label: 'Starred', tint: 'var(--khaki)', count: articles.filter(a => a.starred).length,
+    { key: 'starred', label: 'Starred', count: articles.filter(a => a.starred).length,
       icon: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>' },
   ];
 
   document.getElementById('views-nav').innerHTML = views.map(v => `
     <div class="nav-item ${currentView === v.key ? 'active' : ''}" onclick="setView('${v.key}')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color:${v.tint}">${v.icon}</svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color:var(--accent-light)">${v.icon}</svg>
       ${v.label}
       ${v.count > 0 ? `<span class="badge">${v.count}</span>` : ''}
     </div>`).join('');
@@ -1104,16 +1198,16 @@ function renderSidebar() {
   for (const folderName of allFolders) {
     const folderFeeds = grouped[folderName] || [];
     const collapsed = collapsedFolders.has(folderName);
-    const folderUnread = folderFeeds.reduce((n, f) => n + articles.filter(a => a.feedId === f.id && a.unread).length, 0);
+    const folderUnread = folderFeeds.reduce((n, f) => n + articles.filter(a => a.feedId === f.id && a.unread && !a.archived).length, 0);
     const active = currentView === 'folder:' + folderName;
     html += `
       <div class="folder-header ${active ? 'active' : ''}"
-           onclick="setView('folder:${esc(folderName)}')"
-           ondragover="folderDragOver(event,'${esc(folderName)}')"
+           onclick="setView(${jsArg('folder:' + folderName)})"
+           ondragover="folderDragOver(event,${jsArg(folderName)})"
            ondragleave="folderDragLeave(event)"
-           ondrop="folderDrop(event,'${esc(folderName)}')">
+           ondrop="folderDrop(event,${jsArg(folderName)})">
         <svg class="folder-chevron ${collapsed ? 'collapsed' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-             onclick="event.stopPropagation();toggleFolder('${esc(folderName)}')">
+             onclick="event.stopPropagation();toggleFolder(${jsArg(folderName)})">
           <polyline points="6 9 12 15 18 9"/>
         </svg>
         <svg class="folder-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -1121,7 +1215,7 @@ function renderSidebar() {
         </svg>
         <span class="folder-label">${esc(folderName)}</span>
         ${folderUnread > 0 ? `<span class="badge-new">${folderUnread}</span>` : ''}
-        <button class="folder-rename" title="Rename folder" onclick="renameFolder(event,'${esc(folderName)}')">
+        <button class="folder-rename" title="Rename folder" onclick="renameFolder(event,${jsArg(folderName)})">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="11" height="11"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
         </button>
       </div>
@@ -1145,22 +1239,25 @@ function renderSidebar() {
 }
 
 function renderFeedItem(f) {
-  const unread = articles.filter(a => a.feedId === f.id && a.unread).length;
+  const unread = articles.filter(a => a.feedId === f.id && a.unread && !a.archived).length;
   const active = currentView === 'feed:' + f.id;
   return `
-    <div class="nav-item feed-row ${active ? 'active' : ''}" onclick="setView('feed:${f.id}')"
+    <div class="nav-item feed-row ${active ? 'active' : ''}" onclick="setView(${jsArg('feed:' + f.id)})"
          draggable="true"
-         ondragstart="feedDragStart(event,'${f.id}')"
+         ondragstart="feedDragStart(event,${jsArg(f.id)})"
          ondragend="feedDragEnd(event)">
       <img class="feed-favicon" src="${faviconUrl(f.url)}" alt=""
            onerror="this.style.display='none';this.insertAdjacentHTML('afterend','<div class=\\'dot\\' style=\\'background:${esc(f.color)}\\'></div>')">
       <span class="feed-name">${esc(f.name)}</span>
       ${failedFeeds.has(f.id) ? `<svg title="Failed to load" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2" width="12" height="12" style="flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>` : ''}
       ${unread > 0 ? `<span class="badge-new" title="${unread} unread">${unread}</span>` : ''}
-      <button class="feed-folder-btn" title="Move to folder" onclick="assignFolder(event,'${f.id}')">
+      <button class="feed-folder-btn" title="Move to folder" onclick="assignFolder(event,${jsArg(f.id)})">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="11" height="11"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
       </button>
-      <button class="feed-remove" title="Remove feed" onclick="removeFeed(event,'${f.id}')">&times;</button>
+      <button class="feed-more" title="Feed options" aria-label="Options for ${esc(f.name)}" onclick="assignFolder(event,${jsArg(f.id)})">
+        <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+      </button>
+      <button class="feed-remove" title="Remove feed" onclick="removeFeed(event,${jsArg(f.id)})">&times;</button>
     </div>`;
 }
 
@@ -1178,8 +1275,8 @@ function renderList() {
 
   document.getElementById('article-list').innerHTML = list.map(a => `
     <div class="article-item ${a.unread ? 'unread' : ''} ${a.id === currentId ? 'selected' : ''}"
-         onclick="selectArticle('${esc(a.id)}')">
-      <div class="item-source" style="color:${esc(a.feedColor)}"><img class="item-favicon" src="${faviconUrl(a.feedUrl)}" alt="" onerror="this.style.display='none'">${esc(a.feedName)}</div>
+         onclick="selectArticle(${jsArg(a.id)})">
+      <div class="item-source" style="color:color-mix(in srgb, ${esc(a.feedColor)} 15%, white)"><img class="item-favicon" src="${faviconUrl(a.feedUrl)}" alt="" onerror="this.style.display='none'">${esc(a.feedName)}</div>
       <div class="item-title">${esc(a.title)}</div>
       <div class="item-footer">
         ${a.unread ? '<div class="unread-dot"></div>' : ''}
@@ -1267,8 +1364,9 @@ async function loadFullArticle() {
   btn.textContent = 'Loading…';
 
   try {
-    if (typeof Readability === 'undefined') throw new Error('Readability library not loaded');
+    if (typeof Readability === 'undefined' || typeof DOMPurify === 'undefined') throw new Error('Readability library not loaded');
     const html = await fetchArticleHtml(a.url);
+    if (currentId !== a.id) return;   // another article was opened meanwhile
     const doc = new DOMParser().parseFromString(html, 'text/html');
 
     // Fix relative URLs so images load correctly
@@ -1284,18 +1382,19 @@ async function loadFullArticle() {
     const parsed = new Readability(doc).parse();
     if (!parsed || !parsed.content) throw new Error('Could not extract article content');
 
-    body.innerHTML = `<div class="full-article">${parsed.content}</div>`;
+    body.innerHTML = `<div class="full-article">${DOMPurify.sanitize(parsed.content, { ADD_ATTR: ['target'], FORBID_TAGS: ['style', 'form'], FORBID_ATTR: ['style'] })}</div>`;
     body.scrollTop = 0;
     btn.disabled = false;
     btn.dataset.mode = 'full';
     btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 00-4-4H4"/></svg> RSS view';
   } catch (e) {
+    if (currentId !== a.id) return;
     console.warn('[FrontPageRSS] loadFullArticle failed:', e.message);
     btn.disabled = false;
     btn.innerHTML = origLabel;
     const note = document.createElement('p');
-    note.style.cssText = 'color:var(--text-muted);font-size:12px;margin-bottom:12px;';
-    note.textContent = 'Could not load full article (' + (e.message || 'unknown error') + ')';
+    note.style.cssText = 'color:var(--pane-muted);font-size:12px;margin-bottom:12px;';
+    note.textContent = 'Could not load the full article (' + (e.message || 'unknown error') + '). It may be behind a paywall; use “Open article” to read it on the site.';
     body.prepend(note);
   }
 }
@@ -1351,6 +1450,7 @@ function toggleStar() {
   if (!a) return;
   a.starred = !a.starred;
   patchState(a.id, { starred: a.starred });
+  saveStars([a]);
   renderAll();
 }
 
@@ -1428,8 +1528,7 @@ async function submitFeed() {
   // Validate by trying to fetch + parse before committing.
   errEl.textContent = 'Checking feed…';
   try {
-    const xml = await fetchViaProxy(url);
-    const parsed = parseFeed(xml);
+    const parsed = await fetchFeed(url);
     if (feed.autoName && parsed.title) { feed.name = parsed.title; feed.autoName = false; }
   } catch (e) {
     errEl.textContent = 'Could not load that feed: ' + (e && e.message ? e.message : 'unknown error') + '. Double-check the URL or try again.';
@@ -1496,6 +1595,7 @@ function assignFolder(ev, feedId) {
     selectOptions: [{ value: '', label: 'No folder' }, ...allFolderNames.map(n => ({ value: n, label: n }))],
     selectValue: f.folder || '',
     confirmText: 'Move',
+    danger: { label: 'Remove feed', action: (e) => { closeFolderModal(); removeFeed(e, feedId); } },
     callback(folderName) {
       f.folder = folderName || undefined;
       saveFeeds();
@@ -1511,7 +1611,10 @@ function removeFeed(ev, id) {
   if (!f) return;
   if (!confirm('Remove “' + f.name + '”?')) return;
   feeds = feeds.filter(x => x.id !== id);
-  articles = articles.filter(a => a.feedId !== id);
+  // Starred articles stay in the Starred view after their feed is removed
+  articles = articles
+    .filter(a => a.feedId !== id || a.starred)
+    .map(a => a.feedId === id ? { ...a, archived: true } : a);
   saveFeeds();
   if (currentView === 'feed:' + id) currentView = 'all';
   renderAll();
@@ -1578,6 +1681,7 @@ document.addEventListener('mouseup', () => {
 // ── Boot ─────────────────────────────────────────────────────
 feeds = loadFeeds();
 customFolders = loadCustomFolders();
+articles = archivedStars(new Set()).sort((a, b) => (b.date || 0) - (a.date || 0));
 applyWidths();
 renderAll();
 setStatus('Loading feeds…', true);
