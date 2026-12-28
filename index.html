@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>FrontPage RSS</title>
-<meta name="theme-color" content="#111113">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111113">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#dcdce0">
 <script src="https://cdn.jsdelivr.net/npm/@mozilla/readability@0.6.0/Readability.js" integrity="sha384-e+TY0H9ZOYdOLMJKCM3iXGmTbjVVh+PJ+GTEKuGjQY0+bsSOJohq+GWUAmhGjKOi" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.2/dist/purify.min.js" integrity="sha384-Zde7GXYEqivtf6MDEdlJYlSvFw8HvMuFNe97MxA/ZaALvsMNSB/+vUheqcIZyTlL" crossorigin="anonymous"></script>
 <style>
@@ -47,6 +48,47 @@
     --ink: 17,17,19;
     --reader-accent: #c0341a;
     --scheme: dark;
+  }
+
+  /* Light Graphite, when the device is in light mode */
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #dcdce0;
+      --orb1: #ffffff;
+      --orb2: #f0b9a8;
+      --orb3: #b9bcc6;
+      --orb-strength: 0.6;
+      --glass-bg: rgba(255,255,255,0.55);
+      --glass-border: rgba(23,23,26,0.14);
+      --glass-hover: rgba(255,255,255,0.55);
+      --glass-active: rgba(255,255,255,0.95);
+      --text-primary: #17171a;
+      --text-secondary: rgba(23,23,26,0.86);
+      --text-muted: rgba(23,23,26,0.74);
+      --accent: #c0341a;
+      --accent-strong: #c0341a;
+      --accent-light: #c0341a;
+      --accent-dim: rgba(192,52,26,0.08);
+      --accent-line: rgba(192,52,26,0.4);
+      --on-active: #17171a;
+      --on-accent: #fff;
+      --logo-accent: #c0341a;
+      --danger: #b3261e;
+      --unread: #d9482b;
+      --badge-bg: rgba(23,23,26,0.09);
+      --source-base: #17171a;
+      --source-mix: 18%;
+      --line-strong: rgba(23,23,26,0.35);
+      --line-soft: rgba(23,23,26,0.1);
+      --thumb: rgba(23,23,26,0.22);
+      --solid: #f0f0f2;
+      --modal-bg: #f7f7f8;
+      --field-bg: #fff;
+      --scrim: rgba(23,23,26,0.35);
+      --ink: 17,17,19;
+      --reader-accent: #c0341a;
+      --scheme: light;
+    }
   }
 
   html, body {
