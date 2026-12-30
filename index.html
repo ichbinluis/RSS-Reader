@@ -471,13 +471,18 @@ const FKEY = 'glassrss.feeds.v1';     // saved feed list
 const SKEY = 'glassrss.state.v1';     // per-article read/starred, keyed by link
 const STARS = 'glassrss.starred.v1';  // full copies of starred articles, keyed by link
 const FLDR = 'glassrss.folders.v1';   // custom folder names
+const CACHE = 'glassrss.cache.v1';    // latest articles, shown at once on the next visit
 const REFRESH_MS = 15 * 60 * 1000;    // auto-refresh interval while open
+
+// CNN stopped updating its own feeds in 2023-24, so its stories come from Bing News, newest first.
+const CNN_FEED = 'https://www.bing.com/news/search?q=site%3Acnn.com&format=rss&qft=sortbydate%3D%221%22';
+const MOVED_FEEDS = { 'http://rss.cnn.com/rss/cnn_topstories.rss': CNN_FEED };   // saved address -> new one
 
 // Default feeds on first run. Colors mark a feed when its icon is missing.
 const DEFAULT_FEEDS = [
   { id:'nyt',    name:'New York Times', color:'#c8b78a', url:'https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml', folder:'News' },
   { id:'lemonde',name:'Le Monde',       color:'#9caf88', url:'https://www.lemonde.fr/rss/une.xml',                        folder:'News' },
-  { id:'cnn',    name:'CNN',            color:'#b08d57', url:'http://rss.cnn.com/rss/cnn_topstories.rss',                 folder:'News' },
+  { id:'cnn',    name:'CNN',            color:'#b08d57', url:CNN_FEED, folder:'News' },
   { id:'ft',     name:'Financial Times',color:'#d0b97f', url:'https://www.ft.com/rss/home',                               folder:'News' },
   { id:'econ',   name:'The Economist',  color:'#8fa9c4', url:'https://www.economist.com/latest/rss.xml',                  folder:'News' },
   { id:'cnbc',   name:'CNBC',           color:'#3f6fa8', url:'https://www.cnbc.com/id/100003114/device/rss/rss.html',     folder:'News' },
@@ -495,6 +500,12 @@ const ownProxy = OWN_PROXY
 
 const MAX_CONCURRENT = 3;      // feeds fetched at once; more trips proxy rate limits
 const RETRY_DELAY_MS = 1200;   // pause before the single retry of a failed feed
+// The public proxy often refuses feeds it has not fetched lately (HTTP 429), for seconds or
+// much longer, so for a while refused feeds are asked for again, one by one, while the rest are shown.
+const BUSY_RETRY_MS = 8000;
+const BUSY_GIVE_UP_MS = 3 * 60 * 1000;
+const CACHE_PER_FEED = 20;
+const CACHE_TOTAL = 400;       // keeps the cache well under the browser's storage limit
 
 const PROXIES = [
   ...ownProxy,
@@ -523,7 +534,12 @@ let dragFeedId = null;
 const failedFeeds = new Set();
 
 function faviconUrl(feedUrl) {
-  try { return `https://www.google.com/s2/favicons?domain=${new URL(feedUrl).hostname}&sz=32`; }
+  try {
+    const u = new URL(feedUrl);
+    // A Bing News search limited to one site gets that site's icon
+    const site = u.hostname === 'www.bing.com' && /^site:([\w.-]+)$/.exec(u.searchParams.get('q') || '');
+    return `https://www.google.com/s2/favicons?domain=${site ? site[1] : u.hostname}&sz=32`;
+  }
   catch(e) { return ''; }
 }
 
@@ -543,6 +559,25 @@ function jsArg(s) { return esc(JSON.stringify(String(s ?? ''))); }
 function webUrl(s) {
   const u = String(s || '').trim();
   return /^https?:\/\//i.test(u) ? u : '';
+}
+
+// Bing News wraps each link in a redirect that changes every time; use the article's own address.
+function articleUrl(s) {
+  const link = webUrl(s);
+  try {
+    const u = new URL(link);
+    if (/(^|\.)bing\.com$/.test(u.hostname) && u.pathname === '/news/apiclick.aspx') return webUrl(u.searchParams.get('url')) || link;
+  } catch (e) {}
+  return link;
+}
+
+function articleDate(text, feedUrl) {
+  const ms = Date.parse(text);
+  if (!ms) return null;
+  if (!feedUrl.startsWith('https://www.bing.com/news/')) return ms;
+  // Bing News labels US Pacific times as GMT
+  const pacific = Date.parse(new Date(ms).toLocaleString('en-US', { timeZone: 'America/Los_Angeles' }) + ' UTC');
+  return Math.min(ms + (ms - pacific), Date.now());
 }
 
 const sleep = (ms) => new Promise(done => setTimeout(done, ms));
@@ -586,7 +621,7 @@ function clockNow() {
 function loadFeeds() {
   try {
     const s = JSON.parse(localStorage.getItem(FKEY));
-    if (Array.isArray(s) && s.length) return s;
+    if (Array.isArray(s) && s.length) return s.map(f => ({ ...f, url: MOVED_FEEDS[f.url] || f.url }));
   } catch (e) {}
   return DEFAULT_FEEDS.map(f => ({ ...f }));
 }
@@ -702,6 +737,22 @@ function archivedStars(liveIds) {
     .map(a => ({ ...a, archived: true, starred: true, unread: !(state[a.id] || {}).read }));
 }
 
+// The latest articles of each feed, so a visit starts with stories instead of an empty list.
+function saveCache() {
+  const count = {};
+  const list = articles
+    .filter(a => !a.archived && (count[a.feedId] = (count[a.feedId] || 0) + 1) <= CACHE_PER_FEED)
+    .slice(0, CACHE_TOTAL)
+    .map(({ unread, starred, ...a }) => ({ ...a, summary: a.summary.slice(0, 1000) }));
+  try { localStorage.setItem(CACHE, JSON.stringify(list)); } catch (e) { localStorage.removeItem(CACHE); }
+}
+function loadCache() {
+  try {
+    const urls = new Map(feeds.map(f => [f.id, f.url]));
+    return JSON.parse(localStorage.getItem(CACHE)).filter(a => urls.get(a.feedId) === a.feedUrl);
+  } catch (e) { return []; }
+}
+
 // ── Feed parsing (RSS 2.0 + Atom) ────────────────────────────
 
 function firstText(el, names) {
@@ -755,7 +806,7 @@ function parseFeed(xmlText) {
             title: it.title || '',
             link: it.link || it.guid || '',
             summary: it.description || it.content || '',
-            date: it.pubDate || '',
+            date: (it.pubDate || '').replace(/^(\d{4}-\d\d-\d\d) (\d\d:\d\d:\d\d)$/, '$1T$2Z'),   // rss2json gives UTC
             image: feedImage([it.enclosure && /image/.test(it.enclosure.type || '') && it.enclosure.link, it.enclosure && it.enclosure.thumbnail, it.thumbnail], [it.content, it.description]),
           })),
         };
@@ -799,19 +850,22 @@ function parseFeed(xmlText) {
 // Try each proxy in turn. `read` turns the response text into a result, and throws
 // if the text is unusable, so an error page from one proxy falls through to the next.
 async function fetchVia(proxies, url, read) {
-  let lastErr;
+  let lastErr, busy = false;
   for (const build of proxies) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 15000);
     try {
       const res = await fetch(build(url), { cache: 'no-store', signal: controller.signal });
+      if (res.status === 429) busy = true;
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const text = await res.text();
       if (!text || text.trim().length <= 50) throw new Error('Empty response');
       return read(text);
     } catch (e) { lastErr = e; } finally { clearTimeout(timer); }
   }
-  throw lastErr || new Error('All proxies failed');
+  const err = busy ? new Error('feed service busy') : lastErr || new Error('All proxies failed');
+  err.busy = busy;   // worth asking again shortly
+  throw err;
 }
 
 const fetchFeed = (url) => fetchVia(PROXIES, url, parseFeed);
@@ -819,7 +873,11 @@ const fetchArticleHtml = (url) => fetchVia(ARTICLE_PROXIES, url, (text) => text)
 
 async function fetchFeedWithRetry(url) {
   try { return await fetchFeed(url); }
-  catch (e) { await sleep(RETRY_DELAY_MS); return fetchFeed(url); }
+  catch (e) {
+    if (e.busy) throw e;   // retried later, see refreshAll
+    await sleep(RETRY_DELAY_MS);
+    return fetchFeed(url);
+  }
 }
 
 // Run `work` over `items`, at most `limit` at a time.
@@ -837,57 +895,50 @@ async function refreshAll() {
   setRefreshing(true);
   setStatus('Refreshing…', true);
 
-  const collected = [];
   const failed = [];
+  let waiting = [];
   let loaded = 0;
-  failedFeeds.clear();
+
+  // Returns false when the proxy is busy and the feed should be asked for again.
+  const load = async (f, lastTry) => {
+    try {
+      const parsed = await fetchFeedWithRetry(f.url);
+      addFeedArticles(f, parsed);
+      failedFeeds.delete(f.id);
+      loaded++;
+    } catch (e) {
+      if (e && e.busy && !lastTry) return false;
+      // What we already had from this feed stays in the list
+      console.error('[FrontPageRSS] Failed to load feed:', f.name, f.url, e);
+      failed.push(f.name + ' (' + (e && e.message ? e.message : 'unknown') + ')');
+      failedFeeds.add(f.id);
+    }
+    showProgress();
+    return true;
+  };
+  // Leave an open article alone, so a refresh never interrupts reading
+  const showProgress = () => { renderSidebar(); renderList(); };
+  showProgress();
 
   try {
     await runLimited(feeds, MAX_CONCURRENT, async (f) => {
-      try {
-        const parsed = await fetchFeedWithRetry(f.url);
-        if (f.autoName && parsed.title) { f.name = parsed.title; f.autoName = false; }
-        for (const it of parsed.items) {
-          const link = webUrl(it.link);
-          collected.push({
-            id: link || (f.id + ':' + it.title),
-            feedId: f.id, feedName: f.name, feedColor: f.color, feedUrl: f.url,
-            title: it.title || '(untitled)',
-            summary: stripHTML(it.summary).slice(0, 4000),
-            url: link,
-            image: it.image,
-            date: Date.parse(it.date) || null,
-          });
-        }
-        loaded++;
-      } catch (e) {
-        console.error('[FrontPageRSS] Failed to load feed:', f.name, f.url, e);
-        failed.push(f.name + ' (' + (e && e.message ? e.message : 'unknown') + ')');
-        failedFeeds.add(f.id);
-        // Keep what we already had from this feed
-        collected.push(...articles.filter(a => a.feedId === f.id && !a.archived));
-      }
+      if (!await load(f, false)) waiting.push(f);
     });
 
-    // Dedupe by id, newest first. Feeds removed during the refresh are dropped, and
-    // read/starred is applied last so changes made during the refresh are kept.
-    const state = loadState();
-    const feedIds = new Set(feeds.map(f => f.id));
-    const map = new Map();
-    for (const a of collected) {
-      if (!feedIds.has(a.feedId)) continue;
-      const st = state[a.id] || {};
-      map.set(a.id, { ...a, unread: !st.read, starred: !!st.starred });
+    const giveUpAt = Date.now() + BUSY_GIVE_UP_MS;
+    while (waiting.length) {
+      setStatus('Still loading ' + waiting.map(f => f.name).join(', ') + '…', true);
+      await sleep(BUSY_RETRY_MS);
+      const f = waiting.shift();
+      if (!feeds.includes(f)) continue;   // removed meanwhile
+      if (!await load(f, Date.now() > giveUpAt)) waiting.push(f);
     }
-    saveStars([...map.values()].filter(a => a.starred));
-    articles = [...map.values(), ...archivedStars(map)].sort((a, b) => (b.date || 0) - (a.date || 0));
     saveFeeds();
+    saveCache();
   } finally {
     refreshing = false;
     setRefreshing(false);
-    // Leave an open article alone, so a refresh never interrupts reading
-    renderSidebar();
-    renderList();
+    showProgress();
     if (currentId && !articles.some(a => a.id === currentId)) resetReader();
 
     if (loaded === 0 && failed.length) {
@@ -899,6 +950,37 @@ async function refreshAll() {
     }
     if (refreshQueued) { refreshQueued = false; refreshAll(); }
   }
+}
+
+// Replace one feed's articles with what it just returned.
+function addFeedArticles(f, parsed) {
+  if (!feeds.includes(f)) return;   // removed while it was loading
+  if (f.autoName && parsed.title) { f.name = parsed.title; f.autoName = false; }
+  const fresh = parsed.items.map(it => {
+    const link = articleUrl(it.link);
+    return {
+      id: link || (f.id + ':' + it.title),
+      feedId: f.id, feedName: f.name, feedColor: f.color, feedUrl: f.url,
+      title: it.title || '(untitled)',
+      summary: stripHTML(it.summary).slice(0, 4000),
+      url: link,
+      image: it.image,
+      date: articleDate(it.date, f.url),
+    };
+  });
+  setArticles([...articles.filter(a => a.feedId !== f.id && !a.archived), ...fresh]);
+  saveStars(articles.filter(a => a.starred && !a.archived));
+}
+
+// Dedupe by id, newest first, with the saved read/starred marks applied.
+function setArticles(list) {
+  const state = loadState();
+  const map = new Map();
+  for (const a of list) {
+    const st = state[a.id] || {};
+    map.set(a.id, { ...a, unread: !st.read, starred: !!st.starred });
+  }
+  articles = [...map.values(), ...archivedStars(map)].sort((a, b) => (b.date || 0) - (a.date || 0));
 }
 
 function setStatus(text, busy) {
@@ -1296,7 +1378,10 @@ function handleFolderSelect(sel) {
 }
 function closeModal() {
   document.getElementById('modal').classList.remove('open');
+  checkingFeed = null;
 }
+
+let checkingFeed = null;   // the check in progress; closing the dialog cancels it
 
 async function submitFeed() {
   const urlInput = document.getElementById('feed-url').value.trim();
@@ -1330,14 +1415,27 @@ async function submitFeed() {
   };
 
   // Validate by trying to fetch + parse before committing.
+  if (checkingFeed) return;
+  const check = checkingFeed = {};
   errEl.textContent = 'Checking feed…';
   try {
-    const parsed = await fetchFeed(url);
+    let parsed;
+    const giveUpAt = Date.now() + BUSY_GIVE_UP_MS;
+    while (!parsed) {
+      try { parsed = await fetchFeed(url); }
+      catch (e) {
+        if (!e.busy || Date.now() > giveUpAt) throw e;
+        errEl.textContent = 'The feed service is busy. Still trying, this can take a few minutes…';
+        await sleep(BUSY_RETRY_MS);
+      }
+      if (checkingFeed !== check) return;   // cancelled
+    }
     if (feed.autoName && parsed.title) { feed.name = parsed.title; feed.autoName = false; }
   } catch (e) {
+    if (checkingFeed !== check) return;
     errEl.textContent = 'Could not load that feed: ' + (e && e.message ? e.message : 'unknown error') + '. Double-check the URL or try again.';
     return;
-  }
+  } finally { if (checkingFeed === check) checkingFeed = null; }
 
   // Register new folder if needed
   if (folderSel === '__new__' && folderValue && !customFolders.includes(folderValue)) {
@@ -1439,7 +1537,7 @@ document.addEventListener('keydown', (e) => {
 // ── Boot ─────────────────────────────────────────────────────
 feeds = loadFeeds();
 customFolders = loadCustomFolders();
-articles = archivedStars(new Set()).sort((a, b) => (b.date || 0) - (a.date || 0));
+setArticles(loadCache());
 renderAll();
 setStatus('Loading feeds…', true);
 refreshAll();
