@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>FrontPage RSS</title>
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111113">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#dcdce0">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
 <script src="https://cdn.jsdelivr.net/npm/@mozilla/readability@0.6.0/Readability.js" integrity="sha384-e+TY0H9ZOYdOLMJKCM3iXGmTbjVVh+PJ+GTEKuGjQY0+bsSOJohq+GWUAmhGjKOi" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.2/dist/purify.min.js" integrity="sha384-Zde7GXYEqivtf6MDEdlJYlSvFw8HvMuFNe97MxA/ZaALvsMNSB/+vUheqcIZyTlL" crossorigin="anonymous"></script>
 <style>
@@ -14,621 +14,310 @@
   :root {
     --font-sf: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI", system-ui, sans-serif;
     --bg: #111113;
-    --orb1: #5f6470;
-    --orb2: #454852;
-    --orb3: #565a66;
-    --orb-strength: 0.38;
-    --glass-bg: rgba(255,255,255,0.07);
-    --glass-border: rgba(255,255,255,0.15);
-    --glass-hover: rgba(255,255,255,0.08);
-    --glass-active: rgba(255,255,255,0.17);
-    --text-primary: rgba(255,255,255,0.96);
-    --text-secondary: rgba(255,255,255,0.86);
-    --text-muted: rgba(255,255,255,0.78);
-    --accent: #ff6a4d;
+    --side: #17171a;
+    --hover: #1f1f23;
+    --sel: #29292e;
+    --line: #26262a;
+    --line-strong: #3c3c43;
+    --text-primary: #f4f4f5;
+    --text-secondary: #cfcfd4;
+    --text-muted: #9d9da6;
+    --accent: #ff7a5f;
     --accent-strong: #c93a1e;
-    --accent-light: #ff9a84;
-    --accent-dim: color-mix(in srgb, #c0341a 9%, transparent);
-    --accent-line: color-mix(in srgb, #c0341a 40%, transparent);
-    --on-active: #fff;
     --on-accent: #fff;
-    --logo-accent: #ff7a5f;
     --danger: #ffb4a8;
-    --unread: #ff7a5f;
-    --badge-bg: rgba(255,255,255,0.12);
-    --source-base: white;
-    --source-mix: 25%;
-    --line-strong: rgba(255,255,255,0.4);
-    --line-soft: rgba(255,255,255,0.09);
-    --thumb: rgba(255,255,255,0.22);
-    --solid: #1e1e21;
-    --modal-bg: #1e1e21;
-    --field-bg: rgba(255,255,255,0.08);
+    --modal-bg: #1c1c20;
+    --field-bg: #111113;
     --scrim: rgba(0,0,0,0.5);
-    --ink: 17,17,19;
-    --reader-accent: #c0341a;
     --scheme: dark;
   }
 
   /* Light Graphite, when the device is in light mode */
   @media (prefers-color-scheme: light) {
     :root {
-      --bg: #dcdce0;
-      --orb1: #ffffff;
-      --orb2: #f0b9a8;
-      --orb3: #b9bcc6;
-      --orb-strength: 0.6;
-      --glass-bg: rgba(255,255,255,0.55);
-      --glass-border: rgba(23,23,26,0.14);
-      --glass-hover: rgba(255,255,255,0.55);
-      --glass-active: rgba(255,255,255,0.95);
+      --bg: #ffffff;
+      --side: #f6f6f7;
+      --hover: #eeeef0;
+      --sel: #e6e6e9;
+      --line: #e7e7ea;
+      --line-strong: #c9c9cf;
       --text-primary: #17171a;
-      --text-secondary: rgba(23,23,26,0.86);
-      --text-muted: rgba(23,23,26,0.74);
+      --text-secondary: #3d3d43;
+      --text-muted: #66666e;
       --accent: #c0341a;
       --accent-strong: #c0341a;
-      --accent-light: #c0341a;
-      --accent-dim: rgba(192,52,26,0.08);
-      --accent-line: rgba(192,52,26,0.4);
-      --on-active: #17171a;
-      --on-accent: #fff;
-      --logo-accent: #c0341a;
       --danger: #b3261e;
-      --unread: #d9482b;
-      --badge-bg: rgba(23,23,26,0.09);
-      --source-base: #17171a;
-      --source-mix: 18%;
-      --line-strong: rgba(23,23,26,0.35);
-      --line-soft: rgba(23,23,26,0.1);
-      --thumb: rgba(23,23,26,0.22);
-      --solid: #f0f0f2;
-      --modal-bg: #f7f7f8;
-      --field-bg: #fff;
-      --scrim: rgba(23,23,26,0.35);
-      --ink: 17,17,19;
-      --reader-accent: #c0341a;
+      --modal-bg: #ffffff;
+      --field-bg: #f6f6f7;
+      --scrim: rgba(23,23,26,0.4);
       --scheme: light;
     }
   }
 
   html, body {
-    height: 100%;
+    height: 100%; overflow: hidden;
     font-family: var(--font-sf);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
-    background: var(--bg);
+    background: var(--bg); color: var(--text-primary);
     color-scheme: var(--scheme);
-    color: var(--text-primary);
-    overflow: hidden;
   }
+  button { font-family: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 
-  /* Animated background */
-  .bg {
-    position: fixed; inset: 0; z-index: 0; overflow: hidden;
-  }
-  .orb {
-    position: absolute; border-radius: 50%;
-    filter: blur(90px); opacity: var(--orb-strength);
-    animation: drift 20s ease-in-out infinite alternate;
-  }
-  .orb1 { width: 600px; height: 600px; background: var(--orb1); top: -200px; left: -150px; animation-duration: 19s; }
-  .orb2 { width: 500px; height: 500px; background: var(--orb2); top: 20%; right: -100px; animation-duration: 25s; animation-delay: -8s; }
-  .orb3 { width: 450px; height: 450px; background: var(--orb3); bottom: -120px; left: 25%; animation-duration: 21s; animation-delay: -4s; }
-  @keyframes drift {
-    0%   { transform: translate(0,0) scale(1); }
-    50%  { transform: translate(40px,60px) scale(1.08); }
-    100% { transform: translate(-30px,30px) scale(0.95); }
-  }
+  /* ── Layout: folders on the left, one wide list, articles open over the list ── */
+  .app { position: relative; display: flex; height: 100vh; height: 100dvh; }
 
-  /* Layout */
-  .app {
-    position: relative; z-index: 1;
-    display: flex; height: 100vh;
-    padding: 16px; gap: 0;
-    max-width: 1200px; margin: 0 auto;
-  }
-  .resize-handle {
-    width: 10px; flex-shrink: 0; cursor: col-resize;
+  .icon-btn {
+    flex-shrink: 0; width: 36px; height: 36px; border: 0; border-radius: 8px;
     display: flex; align-items: center; justify-content: center;
+    background: transparent; color: var(--text-secondary); cursor: pointer;
   }
-  .resize-handle::after {
-    content: ''; display: block;
-    width: 2px; height: 40px; border-radius: 2px;
-    background: var(--glass-border);
-    transition: background 0.15s, height 0.15s;
-  }
-  .resize-handle:hover::after, .resize-handle.dragging::after {
-    background: var(--line-strong); height: 60px;
-  }
-  @media (max-width: 768px) { .resize-handle { display: none; } }
-
-  .glass {
-    background: var(--glass-bg);
-    backdrop-filter: blur(28px) saturate(1.5);
-    -webkit-backdrop-filter: blur(28px) saturate(1.5);
-    border: 1px solid var(--glass-border);
-    border-radius: 20px;
-  }
+  .icon-btn:hover { background: var(--hover); color: var(--text-primary); }
+  .icon-btn:disabled { opacity: 0.6; cursor: default; }
+  .icon-btn svg { width: 18px; height: 18px; }
+  .icon-btn.spinning svg { animation: spin 0.8s linear infinite; }
+  .logo { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+  .logo em { color: var(--accent); font-style: normal; }
+  .dot { display: block; width: 16px; height: 16px; border-radius: 4px; flex-shrink: 0; }
 
   /* ── Sidebar ── */
   .sidebar {
-    width: 210px; flex-shrink: 0;
-    display: flex; flex-direction: column;
-    padding: 18px 12px; gap: 2px; overflow: hidden;
+    width: 256px; flex-shrink: 0; background: var(--side);
+    display: flex; flex-direction: column; overflow: hidden;
+    padding: 18px 12px 12px;
   }
-  .sidebar-header {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 2px 4px 14px; margin-bottom: 6px;
-    border-bottom: 1px solid var(--glass-border);
+  .sidebar-header { display: flex; align-items: center; justify-content: space-between; padding: 0 0 10px 10px; }
+  .sidebar-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+  .nav-section { font-size: 13px; color: var(--text-muted); padding: 18px 10px 6px; }
+  .nav-item, .folder-header {
+    display: flex; align-items: center; gap: 10px;
+    min-height: 36px; padding: 0 10px; border-radius: 8px;
+    font-size: 14px; color: var(--text-secondary); cursor: pointer; user-select: none;
   }
-  .logo {
-    font-family: var(--font-sf);
-    font-size: 20px; font-weight: 700; letter-spacing: -0.02em;
-    color: var(--text-primary);
-    padding: 2px 4px;
-  }
-  .logo em { color: var(--logo-accent); font-style: normal; font-weight: 700; }
-  .icon-btn {
-    flex-shrink: 0;
-    width: 30px; height: 30px; border-radius: 9px;
-    display: flex; align-items: center; justify-content: center;
-    background: var(--glass-bg); border: 1px solid var(--glass-border);
-    color: var(--text-secondary); cursor: pointer; transition: all 0.15s;
-  }
-  .icon-btn:hover { background: var(--glass-hover); color: var(--text-primary); }
-  .icon-btn:disabled { opacity: 0.6; cursor: default; }
-  .icon-btn svg { width: 15px; height: 15px; }
-  .icon-btn.spinning svg { animation: spin 0.8s linear infinite; }
-  .nav-section {
-    font-size: 10px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase;
-    color: var(--text-muted); padding: 10px 8px 4px;
-  }
-  .nav-item {
-    display: flex; align-items: center; gap: 9px;
-    padding: 8px 10px; border-radius: 11px; cursor: pointer;
-    font-size: 13px; color: var(--text-secondary);
-    transition: all 0.15s; border: 1px solid transparent;
-    user-select: none;
-  }
-  .nav-item:hover { background: var(--glass-hover); color: var(--text-primary); }
-  .nav-item.active { background: var(--glass-active); color: var(--on-active); border-color: var(--glass-border); }
-  .nav-item .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
-  .feed-favicon { width: 14px; height: 14px; border-radius: 3px; flex-shrink: 0; object-fit: contain; }
-  .item-favicon { width: 11px; height: 11px; border-radius: 2px; object-fit: contain; vertical-align: -1px; margin-right: 3px; }
-
-  /* Folders */
-  .folder-header {
-    display: flex; align-items: center; gap: 6px;
-    padding: 6px 8px; border-radius: 9px; cursor: pointer;
-    font-size: 11.5px; font-weight: 600; color: var(--text-secondary);
-    transition: all 0.15s; user-select: none; margin-top: 4px;
-    border: 1px solid transparent;
-  }
-  .folder-header:hover { background: var(--glass-hover); color: var(--text-primary); }
-  .folder-header.active { background: var(--glass-active); color: var(--text-primary); border-color: var(--glass-border); }
-  .folder-chevron {
-    width: 12px; height: 12px; flex-shrink: 0;
-    transition: transform 0.2s; opacity: 0.5;
-  }
+  .folder-header { font-weight: 600; color: var(--text-primary); }
+  .nav-item:hover, .folder-header:hover { background: var(--hover); color: var(--text-primary); }
+  .nav-item.active, .folder-header.active { background: var(--sel); color: var(--text-primary); font-weight: 600; }
+  .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+  .nav-icon, .folder-icon { color: var(--accent); }
+  .folder-icon { width: 16px; height: 16px; flex-shrink: 0; }
+  .folder-chevron { order: 9; width: 14px; height: 14px; flex-shrink: 0; color: var(--text-muted); transition: transform 0.2s; }
   .folder-chevron.collapsed { transform: rotate(-90deg); }
-  .folder-icon { width: 13px; height: 13px; flex-shrink: 0; opacity: 0.7; }
-  .folder-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .folder-feeds { padding-left: 10px; border-left: 1px solid var(--glass-border); margin-left: 14px; margin-bottom: 2px; }
-  .feed-folder-btn {
-    flex-shrink: 0; width: 18px; height: 18px; border-radius: 5px;
-    border: none; background: transparent; cursor: pointer;
-    color: var(--text-muted); font-size: 12px;
-    display: none; align-items: center; justify-content: center;
+  .folder-label, .feed-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .folder-feeds { padding-left: 16px; margin-bottom: 8px; }
+  .folder-empty { padding: 6px 10px; font-size: 13px; color: var(--text-muted); }
+  .feed-favicon { width: 16px; height: 16px; border-radius: 4px; flex-shrink: 0; object-fit: contain; }
+  .badge { margin-left: auto; font-size: 13px; font-weight: 400; color: var(--text-muted); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+
+  /* Row buttons: on hover with a mouse, always there on touch screens */
+  .row-btn {
+    display: none; align-items: center; justify-content: center; flex-shrink: 0;
+    width: 22px; height: 22px; border: 0; border-radius: 6px;
+    background: transparent; color: var(--text-muted); cursor: pointer; font-size: 17px; line-height: 1;
   }
-  @media (hover: hover) { .feed-row:hover .feed-folder-btn { display: flex; } }
-  .feed-folder-btn:hover { background: var(--glass-hover); color: var(--text-secondary); }
-  .folder-rename {
-    flex-shrink: 0; width: 18px; height: 18px; border-radius: 5px;
-    border: none; background: transparent; cursor: pointer;
-    color: var(--text-muted);
-    display: none; align-items: center; justify-content: center;
-  }
-  @media (hover: hover) { .folder-header:hover .folder-rename { display: flex; } }
-  /* One button per row that opens the feed's options; touch screens have no hover */
-  .feed-more {
-    display: none; align-items: center; justify-content: center;
-    flex-shrink: 0; width: 44px; height: 44px; margin: -8px -10px -8px 0;
-    border: none; background: transparent; cursor: pointer; color: var(--text-secondary);
+  .row-btn svg { width: 13px; height: 13px; }
+  .row-btn:hover { background: var(--sel); color: var(--text-primary); }
+  .row-btn.feed-remove:hover { color: var(--danger); }
+  @media (hover: hover) {
+    .feed-row:hover .row-btn:not(.feed-more), .folder-header:hover .row-btn { display: flex; }
   }
   @media (hover: none) {
-    .feed-more { display: flex; }
-    .nav-item.feed-row, .folder-header { min-height: 44px; }
-    .folder-rename {
-      display: flex; width: 44px; height: 44px; margin: -7px -8px -7px 0;
-    }
+    .nav-item, .folder-header { min-height: 44px; }
+    .row-btn.feed-more, .row-btn.folder-rename { display: flex; width: 44px; height: 44px; }
+    .row-btn.feed-more { margin-right: -10px; }
+    .row-btn.folder-rename { margin-right: -12px; }
+    .row-btn.feed-more svg { width: 16px; height: 16px; }
   }
-  .folder-rename:hover { background: var(--glass-hover); color: var(--text-secondary); }
-  .nav-item .badge {
-    margin-left: auto; font-size: 10.5px; color: var(--on-active);
-    background: var(--badge-bg); padding: 1px 6px; border-radius: 20px;
-  }
-  /* Notification-style badge: count of new (unread) articles per feed */
-  .nav-item .badge-new {
-    font-size: 10px; font-weight: 600; color: var(--on-accent);
-    background: var(--accent-strong); padding: 1px 6px; border-radius: 20px;
-    min-width: 17px; text-align: center; flex-shrink: 0;
-  }
-  .nav-item svg { width: 14px; height: 14px; flex-shrink: 0; opacity: 0.7; }
-  .nav-item.active svg { opacity: 1; }
 
-  .sidebar-actions {
-    margin-top: auto; display: flex; flex-direction: column; gap: 5px;
-  }
+  .sidebar-actions { padding-top: 8px; }
   .add-feed {
-    display: flex; align-items: center; justify-content: center; gap: 7px;
-    padding: 9px; border-radius: 11px; cursor: pointer;
-    font-size: 12.5px; color: var(--text-muted);
-    border: 1px dashed var(--line-strong);
-    transition: all 0.15s; user-select: none;
+    display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 10px;
+    border-radius: 8px; font-size: 14px; color: var(--text-secondary); cursor: pointer; user-select: none;
   }
-  .add-feed:hover { color: var(--text-secondary); border-color: var(--line-strong); background: var(--glass-hover); }
-
-  /* Drag and drop */
-  .nav-item.feed-row { cursor: grab; }
-  .nav-item.feed-row.dragging { opacity: 0.35; }
-  .folder-header.drag-over { background: var(--glass-active); border-color: var(--accent); }
-  .ungrouped-drop.drag-over { background: var(--glass-hover); border-radius: 8px; }
-
-  /* ── Article List ── */
-  .list-pane {
-    width: 300px; flex-shrink: 0;
-    display: flex; flex-direction: column; overflow: hidden;
-  }
-  .list-header {
-    padding: 16px 18px 12px; border-bottom: 1px solid var(--glass-border);
-    display: flex; align-items: baseline; justify-content: space-between; flex-shrink: 0;
-  }
-  .list-title { font-size: 14.5px; font-weight: 500; }
-  .list-count { font-size: 11.5px; color: var(--text-muted); }
-  .filter-row {
-    display: flex; gap: 5px; padding: 9px 11px;
-    border-bottom: 1px solid var(--glass-border); flex-shrink: 0;
-  }
-  .filter-btn {
-    font-size: 11px; padding: 4px 10px; border-radius: 20px; cursor: pointer;
-    border: 1px solid var(--glass-border); background: transparent;
-    color: var(--text-muted); font-family: var(--font-sf);
-    transition: all 0.15s; user-select: none;
-  }
-  .filter-btn:hover { color: var(--text-secondary); background: var(--glass-hover); }
-  .filter-btn.active { background: var(--accent-strong); color: var(--on-accent); border-color: var(--accent); }
-  .articles-scroll { overflow-y: auto; flex: 1; }
-  .articles-scroll::-webkit-scrollbar { width: 3px; }
-  .articles-scroll::-webkit-scrollbar-thumb { background: var(--thumb); border-radius: 2px; }
-
-  .article-item {
-    padding: 14px 16px; cursor: pointer;
-    border-bottom: 1px solid var(--line-soft);
-    transition: background 0.12s; user-select: none;
-  }
-  .article-item:hover { background: var(--glass-hover); }
-  .article-item.selected { background: var(--glass-active); }
-  .item-source { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 5px; }
-  .item-title {
-    font-size: 13px; line-height: 1.45; color: var(--text-primary);
-    margin-bottom: 5px;
-    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-  }
-  .article-item.unread .item-title { font-weight: 600; }
-  .article-item.selected :is(.item-source, .item-title, .item-time) { color: var(--on-active) !important; }
-  .item-footer { display: flex; align-items: center; gap: 8px; }
-  .item-time { font-size: 11px; color: var(--text-muted); }
-  .unread-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--unread); flex-shrink: 0; }
-
-  /* ── Reader ── */
-  .reader {
-    flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0;
-    background: #ffffff; backdrop-filter: none; -webkit-backdrop-filter: none;
-  }
-  .reader-empty {
-    flex: 1; display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    color: var(--text-muted); gap: 12px;
-  }
-  .reader-empty svg { opacity: 0.2; width: 52px; height: 52px; }
-  .reader-empty p { font-size: 13px; }
-
-  .reader-header {
-    padding: 22px 28px 18px; border-bottom: 1px solid var(--glass-border); flex-shrink: 0;
-  }
-  .reader-feed { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
-  .reader-title {
-    font-family: var(--font-sf);
-    font-size: 27px; font-weight: 700; letter-spacing: -0.022em;
-    line-height: 1.18; margin-bottom: 14px;
-  }
-  .reader-title:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--accent-line); }
-  .reader-meta { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-  .reader-author { font-size: 12.5px; color: var(--text-secondary); }
-  .reader-date { font-size: 12px; color: var(--text-muted); }
-  .tag { font-size: 11px; padding: 3px 9px; border-radius: 20px; background: var(--accent-dim); color: var(--accent-light); }
-
-  .reader-scroll { flex: 1; overflow-y: auto; padding: 26px 28px; }
-  .reader-scroll::-webkit-scrollbar { width: 3px; }
-  .reader-scroll::-webkit-scrollbar-thumb { background: var(--thumb); border-radius: 2px; }
-  .reader-scroll p {
-    font-size: 15px; line-height: 1.72; color: rgba(var(--ink),0.76);
-    margin-bottom: 1.2em; font-weight: 400; letter-spacing: -0.003em;
-  }
-  .reader-scroll p:first-child { font-size: 16px; color: rgba(var(--ink),0.88); }
-  .reader-scroll blockquote {
-    border-left: 2px solid var(--accent); padding-left: 18px; margin: 1.5em 0;
-    font-style: italic;
-    font-size: 18px; color: rgba(var(--ink),0.65); line-height: 1.5; letter-spacing: -0.01em;
-  }
-
-  #reader-inner { flex: 1; min-height: 0; flex-direction: column; overflow: hidden; }
-  .reader-footer {
-    padding: 12px 18px; border-top: 1px solid var(--glass-border);
-    display: flex; gap: 8px; flex-shrink: 0;
-  }
-  .btn {
-    display: inline-flex; align-items: center; gap: 7px;
-    padding: 8px 16px; border-radius: 10px; cursor: pointer;
-    font-size: 12.5px; font-family: var(--font-sf); font-weight: 400;
-    border: 1px solid var(--glass-border); background: var(--glass-bg);
-    color: var(--text-secondary); transition: all 0.13s; user-select: none;
-  }
-  .btn:hover { background: var(--glass-hover); color: var(--text-primary); }
-  .btn svg { width: 13px; height: 13px; }
-  .btn-primary { background: var(--accent-dim); border-color: var(--accent-line); color: var(--accent); }
-  .btn-primary:hover { background: color-mix(in srgb, var(--accent) 20%, transparent); }
-  .btn-star.starred { color: var(--accent); border-color: var(--accent-line); background: var(--accent-dim); }
-  .btn.read-active { color: var(--accent); border-color: var(--accent-line); background: var(--accent-dim); }
-
-  @keyframes fadeUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
-  .anim { animation: fadeUp 0.22s ease; }
-
-  /* Feed row with remove button */
-  .feed-row { position: relative; }
-  .feed-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .feed-remove {
-    margin-left: auto; flex-shrink: 0;
-    width: 18px; height: 18px; border-radius: 6px;
-    border: none; background: transparent; cursor: pointer;
-    color: var(--text-muted); font-size: 15px; line-height: 1;
-    display: none; align-items: center; justify-content: center;
-    font-family: var(--font-sf);
-  }
-  @media (hover: hover) { .feed-row:hover .feed-remove { display: flex; } }
-  .feed-remove:hover { background: rgba(248,113,113,0.18); color: var(--danger); }
-
-  /* Refresh status line */
-  .status {
-    font-size: 10.5px; color: var(--text-muted);
-    padding: 8px 10px 2px; min-height: 14px;
-    display: flex; align-items: center; gap: 6px;
-  }
-  .status .spinner {
-    width: 9px; height: 9px; border-radius: 50%;
-    border: 1.5px solid var(--glass-border); border-top-color: var(--accent);
-    animation: spin 0.8s linear infinite;
-  }
+  .add-feed:hover { background: var(--hover); color: var(--text-primary); }
+  .add-feed svg { width: 16px; height: 16px; }
+  .status { display: flex; align-items: center; gap: 8px; min-height: 28px; padding: 6px 10px 0; font-size: 13px; line-height: 1.4; color: var(--text-muted); max-height: 96px; overflow-y: auto; }
+  .status .spinner { width: 10px; height: 10px; flex-shrink: 0; border-radius: 50%; border: 1.5px solid var(--line-strong); border-top-color: var(--accent); animation: spin 0.8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
 
-  .sidebar-scroll { flex: 1; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 2px; }
-  .sidebar-scroll::-webkit-scrollbar { width: 3px; }
-  .sidebar-scroll::-webkit-scrollbar-thumb { background: var(--thumb); border-radius: 2px; }
+  /* Drag and drop */
+  .feed-row.dragging { opacity: 0.35; }
+  .folder-header.drag-over { background: var(--sel); box-shadow: inset 0 0 0 2px var(--accent); }
+  .ungrouped-drop { min-height: 12px; }
+  .ungrouped-drop.drag-over { background: var(--hover); border-radius: 8px; }
 
-  /* Modal */
-  .modal-overlay {
-    position: fixed; inset: 0; z-index: 50;
-    background: var(--scrim);
-    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
-    display: none; align-items: center; justify-content: center;
+  /* ── Article list ── */
+  .list-pane { --gutter: max(28px, calc((100% - 724px) / 2)); flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
+  .list-header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 32px var(--gutter) 6px; flex-shrink: 0; }
+  .list-title { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .list-count { font-size: 13px; color: var(--text-muted); white-space: nowrap; }
+  .filter-row { display: flex; gap: 20px; padding: 0 var(--gutter); flex-shrink: 0; border-bottom: 1px solid var(--line); }
+  .filter-btn { font-size: 14px; padding: 10px 0; border: 0; background: none; color: var(--text-muted); cursor: pointer; }
+  .filter-btn:hover { color: var(--text-primary); }
+  .filter-btn.active { color: var(--text-primary); font-weight: 600; box-shadow: inset 0 -2px var(--accent); }
+  .articles-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 0 var(--gutter) 60px; }
+
+  .article-item { display: flex; gap: 20px; padding: 22px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .item-main { flex: 1; min-width: 0; }
+  .item-source { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; font-size: 13px; font-weight: 500; color: var(--text-muted); }
+  .item-source span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .item-source time { flex-shrink: 0; }
+  .item-source time:not(:empty)::before { content: '· '; }
+  .item-source .feed-favicon, .item-source .dot { width: 14px; height: 14px; }
+  .unread-dot { width: 8px; height: 8px; margin-left: auto; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+  .item-title {
+    font-size: 19px; font-weight: 500; line-height: 1.3; letter-spacing: -0.012em; color: var(--text-muted);
+    text-wrap: pretty; overflow-wrap: anywhere;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   }
-  .modal-overlay.open { display: flex; animation: fadeUp 0.18s ease; }
-  .modal {
-    background: var(--modal-bg);
-    width: 380px; max-width: calc(100vw - 40px);
-    padding: 22px; display: flex; flex-direction: column; gap: 12px;
+  .article-item.unread .item-title { font-weight: 600; color: var(--text-primary); }
+  @media (hover: hover) { .article-item:hover .item-title { color: var(--accent); } }
+  .item-snip {
+    margin-top: 6px; font-size: 14px; line-height: 1.5; color: var(--text-muted); overflow-wrap: anywhere;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   }
-  .modal h2 { font-size: 16px; font-weight: 600; letter-spacing: -0.01em; }
-  .modal p.hint { font-size: 12px; color: var(--text-muted); line-height: 1.5; margin-top: -4px; }
-  .field { display: flex; flex-direction: column; gap: 5px; }
-  .field label { font-size: 11px; color: var(--text-secondary); letter-spacing: 0.02em; }
+  .item-thumb { width: 152px; height: 102px; flex-shrink: 0; object-fit: cover; border-radius: 10px; background: var(--hover); }
+  .list-note { padding: 48px 18px; text-align: center; font-size: 14px; line-height: 1.5; color: var(--text-muted); }
+  .list-note strong { display: block; font-size: 15px; font-weight: 600; color: var(--text-primary); }
+
+  /* ── Reader ── */
+  .reader { position: absolute; z-index: 5; inset: 0 0 0 256px; background: var(--bg); visibility: hidden; }
+  .reader.reader-open { visibility: visible; }
+  .reader-bar { position: absolute; z-index: 3; top: 0; left: 0; height: 56px; display: flex; align-items: center; padding: 0 12px; }
+  #reader-inner { height: 100%; overflow-y: auto; }
+  .reader-header { max-width: 744px; margin: 0 auto; padding: 88px 32px 0; }
+  .reader-feed { font-size: 14px; font-weight: 600; color: var(--accent); margin-bottom: 10px; }
+  .reader-title { font-size: clamp(26px, 3.2vw, 38px); font-weight: 700; letter-spacing: -0.022em; line-height: 1.12; margin-bottom: 14px; text-wrap: balance; overflow-wrap: anywhere; cursor: pointer; }
+  .reader-title:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .reader-date { font-size: 14px; color: var(--text-muted); }
+  .reader-hero { display: block; width: 100%; max-height: 440px; object-fit: cover; border-radius: 12px; margin-top: 24px; background: var(--hover); }
+  .reader-hero[hidden] { display: none; }
+  .reader-body { max-width: 744px; margin: 0 auto; padding: 24px 32px 64px; font-size: 17px; line-height: 1.65; overflow-wrap: anywhere; }
+  .reader-body p { margin-bottom: 1.2em; }
+  .reader-note { font-size: 14px; color: var(--text-muted); }
+
+  .reader-footer {
+    position: absolute; z-index: 2; top: 0; left: 0; right: 0; height: 56px; padding: 0 16px 0 60px;
+    display: flex; align-items: center; justify-content: flex-end; gap: 4px;
+    background: var(--bg); border-bottom: 1px solid var(--line);
+  }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    padding: 8px 12px; border: 0; border-radius: 8px; background: transparent;
+    font-size: 14px; color: var(--text-secondary); white-space: nowrap; cursor: pointer; user-select: none;
+  }
+  .btn:hover { background: var(--hover); color: var(--text-primary); }
+  .btn:disabled { opacity: 0.6; cursor: default; }
+  .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+  .btn-star.starred { color: var(--accent); }
+  .reader-footer .btn-primary { order: 9; margin-left: 6px; background: var(--text-primary); color: var(--bg); }
+  .reader-footer .btn-primary:hover { background: var(--text-secondary); color: var(--bg); }
+
+  /* Full article content */
+  .full-article :is(h1,h2,h3,h4) { font-weight: 700; line-height: 1.25; letter-spacing: -0.02em; margin: 1.5em 0 0.5em; }
+  .full-article h1 { font-size: 26px; }
+  .full-article h2 { font-size: 22px; }
+  .full-article h3, .full-article h4 { font-size: 18px; }
+  .full-article :is(img,video,iframe) { max-width: 100%; height: auto; border-radius: 10px; margin: 1em 0; display: block; }
+  .full-article figure { margin: 1em 0; }
+  .full-article figcaption { font-size: 14px; color: var(--text-muted); margin-top: 0.4em; }
+  .full-article a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+  .full-article :is(ul,ol) { margin: 0.8em 0 0.8em 1.5em; }
+  .full-article li { margin-bottom: 0.3em; }
+  .full-article blockquote { padding-left: 18px; margin: 1.5em 0; border-left: 2px solid var(--line-strong); color: var(--text-secondary); }
+  .full-article table { display: block; overflow-x: auto; }
+  .full-article pre { background: var(--side); border-radius: 8px; padding: 1em; overflow-x: auto; margin: 1em 0; }
+  .full-article code { background: var(--side); border-radius: 4px; font-size: 14px; padding: 0.15em 0.4em; }
+  .full-article pre code { background: none; padding: 0; }
+
+  /* ── Dialogs ── */
+  .modal-overlay { position: fixed; inset: 0; z-index: 300; background: var(--scrim); display: none; align-items: center; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--modal-bg); border-radius: 14px; width: 400px; max-width: calc(100vw - 32px); padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+  .modal h2 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+  .modal p.hint { font-size: 14px; line-height: 1.5; color: var(--text-muted); margin-top: -6px; overflow-wrap: anywhere; }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 13px; color: var(--text-secondary); }
   .field input, .field select {
-    background: var(--field-bg); border: 1px solid var(--line-strong);
-    border-radius: 10px; padding: 9px 12px; color: var(--text-primary);
-    font-size: 13px; font-family: var(--font-sf); outline: none;
-    transition: border-color 0.15s; width: 100%;
+    width: 100%; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 8px;
+    background-color: var(--field-bg); color: var(--text-primary); font: 16px var(--font-sf); outline: none;
   }
   .field input:focus, .field select:focus { border-color: var(--accent); }
   .field input::placeholder { color: var(--text-muted); }
-  .field select { appearance: none; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238a8a90' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 28px; }
-  .field select option { background: var(--solid); color: var(--text-primary); }
-  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
-  .modal .btn { color: var(--text-primary); background: transparent; }
-  .modal .btn-primary { background: var(--accent-strong); color: var(--on-accent); border-color: var(--accent); }
-  .modal .btn-danger { margin-right: auto; color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, transparent); background: transparent; }
-  .modal-error { font-size: 12px; color: var(--danger); min-height: 14px; }
+  .field select { appearance: none; -webkit-appearance: none; cursor: pointer; padding-right: 32px; background-repeat: no-repeat; background-position: right 12px center; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238a8a90' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"); }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+  .modal .btn { background: var(--hover); color: var(--text-primary); padding: 10px 16px; }
+  .modal .btn:hover { background: var(--sel); }
+  .modal .btn-primary { background: var(--accent-strong); color: var(--on-accent); }
+  .modal .btn-primary:hover { background: var(--accent-strong); filter: brightness(1.1); }
+  .modal .btn-danger { margin-right: auto; background: transparent; color: var(--danger); padding-inline: 8px; }
+  .modal-error { font-size: 13px; color: var(--danger); min-height: 16px; }
 
-  /* Full article content */
-  .full-article { font-size: 15px; line-height: 1.72; color: rgba(var(--ink),0.84); }
-  .full-article h1,.full-article h2,.full-article h3,.full-article h4 {
-    font-weight: 700; line-height: 1.25; letter-spacing: -0.02em;
-    color: var(--text-primary); margin: 1.5em 0 0.5em;
-  }
-  .full-article h1 { font-size: 22px; }
-  .full-article h2 { font-size: 18px; }
-  .full-article h3 { font-size: 15px; }
-  .full-article p { margin-bottom: 1.1em; }
-  .full-article img { max-width: 100%; height: auto; border-radius: 8px; margin: 1em 0; display: block; }
-  .full-article figure { margin: 1em 0; }
-  .full-article figcaption { font-size: 12px; color: var(--text-muted); margin-top: 0.4em; text-align: center; }
-  .full-article a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
-  .full-article ul,.full-article ol { margin: 0.8em 0 0.8em 1.5em; }
-  .full-article li { margin-bottom: 0.3em; }
-  .full-article blockquote { border-left: 2px solid var(--accent); padding-left: 18px; margin: 1.5em 0; font-style: italic; color: rgba(var(--ink),0.65); }
-  .full-article pre { background: var(--accent-dim); border-radius: 8px; padding: 1em; overflow-x: auto; margin: 1em 0; }
-  .full-article code { background: var(--accent-dim); border-radius: 4px; font-size: 13px; padding: 0.15em 0.4em; }
-  .full-article pre code { background: none; padding: 0; }
+  .mobile-topbar, .sidebar-backdrop { display: none; }
 
-  /* ── Mobile top bar (hidden on desktop) ── */
-  .mobile-topbar {
-    display: none;
-    align-items: center; justify-content: space-between;
-    padding: 0 12px;
-    height: 52px; flex-shrink: 0;
-    border-bottom: 1px solid var(--glass-border);
+  /* ── Small tablets ── */
+  @media (min-width: 769px) and (max-width: 940px) {
+    .sidebar { width: 224px; }
+    .reader { left: 224px; }
   }
-  .mobile-topbar .logo { font-size: 19px; }
-  .mobile-reader-bar {
-    display: none;
-    align-items: center; gap: 10px;
-    padding: 10px 14px 6px; flex-shrink: 0;
-    border-bottom: 1px solid var(--glass-border);
-  }
-  .sidebar-backdrop {
-    display: none; position: fixed; inset: 0;
-    z-index: 199; background: var(--scrim);
-  }
-  .sidebar-backdrop.open { display: block; }
 
-  /* ── Responsive layout ── */
+  /* ── Phones ── */
   @media (max-width: 768px) {
-    html, body { overflow: hidden; height: 100%; }
+    .app { flex-direction: column; }
+    .icon-btn { width: 44px; height: 44px; }
+    .sidebar-backdrop.open { display: block; position: fixed; inset: 0; z-index: 199; background: var(--scrim); }
 
-    .app {
-      flex-direction: column;
-      padding: 0; gap: 0;
-      height: 100vh; height: 100dvh;
-      max-width: 100%;
-    }
-
-    /* ── Sidebar drawer ── */
     .sidebar {
-      position: fixed;
-      top: 0; left: 0; bottom: 0;
-      width: 82vw; max-width: 300px;
-      z-index: 200;
-      border-radius: 0 22px 22px 0;
-      /* Solid bg — avoids iOS backdrop-filter compositing bugs */
-      background: var(--solid);
-      backdrop-filter: none; -webkit-backdrop-filter: none;
-      /* Layout */
-      display: flex; flex-direction: column; overflow: hidden;
+      position: fixed; top: 0; left: 0; bottom: 0; z-index: 200; width: 82vw; max-width: 300px;
       padding: max(env(safe-area-inset-top,0px),12px) 12px max(env(safe-area-inset-bottom,0px),16px);
-      /* Slide-out animation */
-      transform: translateX(-110%);
-      transition: transform 0.28s cubic-bezier(0.4,0,0.2,1);
+      transform: translateX(-105%); visibility: hidden;
+      transition: transform 0.25s cubic-bezier(0.4,0,0.2,1), visibility 0.25s;
     }
-    .sidebar.sidebar-open { transform: translateX(0); }
-    .sidebar-scroll { flex: 1; min-height: 0; overflow-y: auto; }
-    .sidebar-actions { flex-shrink: 0; flex-direction: row; gap: 6px; margin-top: 8px; }
-    .sidebar-actions .add-feed { flex: 1; padding: 8px 6px; font-size: 11.5px; }
+    .sidebar.sidebar-open { transform: none; visibility: visible; }
+    .add-feed { min-height: 44px; }
 
-    /* ── Mobile top bar ── */
     .mobile-topbar {
-      display: flex; flex-shrink: 0;
-      padding-top: env(safe-area-inset-top, 0px);
-      height: calc(52px + env(safe-area-inset-top, 0px));
+      display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+      height: calc(52px + env(safe-area-inset-top,0px)); padding: env(safe-area-inset-top,0px) 6px 0;
     }
 
-    /* ── List pane fills remaining space ── */
-    .list-pane {
-      width: calc(100% - 16px); flex: 1; min-height: 0;
-      border-radius: 12px; margin: 8px;
-    }
+    .list-pane { --gutter: 16px; min-height: 0; }
+    .list-header { padding-top: 8px; padding-bottom: 0; }
+    .list-title { font-size: 26px; }
+    .filter-btn { padding: 12px 0; min-width: 32px; }
+    .article-item { gap: 14px; padding: 18px 0; }
+    .item-title { font-size: 17px; -webkit-line-clamp: 3; }
+    .has-img .item-snip { display: none; }
+    .item-thumb { width: 96px; height: 96px; }
 
-    /* ── Reader full-screen overlay ──
-       Solid bg + no backdrop-filter = same fix as sidebar.
-       Flex column: back-bar | scrollable-body | sticky-footer   */
+    /* The article slides over the list: back bar, scrolling text, actions at the bottom */
     .reader {
-      position: fixed; inset: 0;
-      z-index: 150;
-      border-radius: 0;
-      background: #ffffff;
-      backdrop-filter: none; -webkit-backdrop-filter: none;
-      display: flex; flex-direction: column; overflow: hidden;
+      position: fixed; inset: 0; z-index: 150; display: flex; flex-direction: column;
       transform: translateX(105%);
-      transition: transform 0.28s cubic-bezier(0.4,0,0.2,1);
+      transition: transform 0.25s cubic-bezier(0.4,0,0.2,1), visibility 0.25s;
     }
-    .reader.reader-open { transform: translateX(0); }
-
-    /* Back bar */
-    .mobile-reader-bar { display: flex; flex-shrink: 0; }
-
-    /* reader-inner: fill space after back-bar, column layout */
-    #reader-inner {
-      flex: 1; min-height: 0;
-      display: flex !important;
-      flex-direction: column;
-      overflow: hidden;
-      height: auto !important;
-    }
-
-    /* Scrollable article content */
-    .reader-scroll {
-      flex: 1; min-height: 0;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      padding: 18px 20px;
-    }
-
-    /* Footer always visible at bottom, above home indicator */
+    .reader.reader-open { transform: none; }
+    .reader-bar { position: static; flex-shrink: 0; height: calc(52px + env(safe-area-inset-top,0px)); padding: env(safe-area-inset-top,0px) 6px 0; }
+    #reader-inner { flex: 1; min-height: 0; height: auto; -webkit-overflow-scrolling: touch; }
+    .reader-header { padding: 12px 20px 0; }
+    .reader-title { font-size: 27px; }
+    .reader-body { padding: 20px 20px 32px; }
     .reader-footer {
-      flex-shrink: 0; flex-wrap: wrap;
-      padding-bottom: max(env(safe-area-inset-bottom,0px), 24px);
+      position: static; order: 9; flex-shrink: 0; height: auto; gap: 0;
+      padding: 8px 8px max(env(safe-area-inset-bottom,0px),12px);
+      border-bottom: 0; border-top: 1px solid var(--line);
     }
-    .reader-footer .btn { font-size: 12px; padding: 7px 12px; }
-    .reader-header { padding: 16px 20px 12px; }
-    .reader-title { font-size: 22px; }
-
-    /* Article list tweaks */
-    .filter-row { padding: 8px; gap: 6px; }
-    .list-header { padding: 12px 14px 10px; }
+    .reader-footer .btn { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 4px; padding: 6px 4px; font-size: 12px; }
+    .reader-footer .btn svg { width: 20px; height: 20px; }
+    .reader-footer .btn-primary, .reader-footer .btn-primary:hover { margin: 0; background: none; color: var(--accent); }
   }
 
-  /* ── White pane: dark text overrides ─────────────────────── */
-  /* Variables don't cascade into these panes correctly because
-     --text-primary is white (for the dark sidebar). We re-declare
-     dark equivalents scoped to each white-background pane.       */
-
-  /* Reader pane */
-  .glass.reader {
-    --pane-primary:   rgba(var(--ink),0.90);
-    --pane-secondary: rgba(var(--ink),0.72);
-    --pane-muted:     rgba(var(--ink),0.64);
-    --accent:         var(--reader-accent);
-    --pane-hover:     rgba(var(--ink),0.05);
-    --pane-active:    rgba(var(--ink),0.09);
-    --pane-border:    rgba(var(--ink),0.10);
-    color: var(--pane-primary);
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
   }
-  .glass.reader { background: #ffffff !important; }
-  .glass.reader .reader-feed   { color: var(--accent); }
-  .glass.reader .reader-title  { color: var(--pane-primary); }
-  .glass.reader .reader-date,
-  .glass.reader .reader-author { color: var(--pane-muted); }
-  .glass.reader .reader-header { border-bottom-color: var(--pane-border); }
-  .glass.reader .reader-footer { border-top-color: var(--pane-border); }
-  .glass.reader .reader-scroll p,
-  .glass.reader .full-article  { color: var(--pane-primary); }
-  .glass.reader .reader-empty  { color: var(--pane-muted); }
-  .glass.reader .btn { color: var(--pane-secondary); border-color: var(--pane-border); background: transparent; }
-  .glass.reader .btn:hover { color: var(--pane-primary); background: var(--pane-hover); }
-  .glass.reader .btn-primary { color: var(--accent); background: var(--accent-dim); border-color: var(--accent-line); }
-  .glass.reader .btn-star.starred { color: var(--accent); }
-
-  /* Reader pane is white: keep article headings, captions and the mobile Back icon dark */
-  .glass.reader .full-article :is(h1,h2,h3,h4) { color: var(--pane-primary); }
-  .glass.reader .full-article figcaption { color: var(--pane-muted); }
-  .glass.reader .mobile-reader-bar .icon-btn { color: var(--pane-secondary); border-color: var(--pane-border); }
 </style>
 </head>
 <body>
-
-<div class="bg">
-  <div class="orb orb1"></div>
-  <div class="orb orb2"></div>
-  <div class="orb orb3"></div>
-</div>
 
 <div class="app">
 
@@ -636,7 +325,7 @@
   <div class="sidebar-backdrop" id="sidebar-backdrop" onclick="closeSidebar()"></div>
 
   <!-- Mobile top bar -->
-  <div class="glass mobile-topbar" id="mobile-topbar">
+  <div class="mobile-topbar" id="mobile-topbar">
     <button class="icon-btn" onclick="openSidebar()" title="Menu">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
     </button>
@@ -647,7 +336,7 @@
   </div>
 
   <!-- Sidebar -->
-  <nav class="glass sidebar" id="sidebar">
+  <nav class="sidebar" id="sidebar">
     <div class="sidebar-header">
       <div class="logo">FrontPage <em>RSS</em></div>
       <button class="icon-btn" id="refresh-btn" onclick="refreshAll()" title="Refresh feeds">
@@ -655,9 +344,8 @@
       </button>
     </div>
     <div class="sidebar-scroll">
-      <div class="nav-section">Views</div>
       <div id="views-nav"></div>
-      <div class="nav-section">Feeds</div>
+      <div class="nav-section">Folders</div>
       <div id="feed-nav"></div>
     </div>
     <div class="sidebar-actions">
@@ -673,10 +361,8 @@
     <div class="status" id="status"></div>
   </nav>
 
-  <div class="resize-handle" id="resize-1"></div>
-
   <!-- Article list -->
-  <div class="glass list-pane">
+  <div class="list-pane" id="list-pane">
     <div class="list-header">
       <span class="list-title" id="list-title">All articles</span>
       <span class="list-count" id="list-count"></span>
@@ -689,43 +375,34 @@
     <div class="articles-scroll" id="article-list"></div>
   </div>
 
-  <div class="resize-handle" id="resize-2"></div>
-
   <!-- Reader -->
-  <div class="glass reader" id="reader">
-    <!-- Back button shown only on mobile -->
-    <div class="mobile-reader-bar">
-      <button class="icon-btn" onclick="closeMobileReader()" title="Back">
+  <div class="reader" id="reader">
+    <div class="reader-bar">
+      <button class="icon-btn" onclick="closeReader()" title="Back" aria-label="Back to the list">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
       </button>
     </div>
-    <div class="reader-empty" id="reader-empty">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
-        <path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/>
-      </svg>
-      <p>Select an article to read</p>
+    <div class="reader-footer">
+      <button class="btn btn-primary" onclick="openArticle()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        Open article
+      </button>
+      <button class="btn" id="btn-full" onclick="loadFullArticle()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+        Full article
+      </button>
+      <button class="btn btn-star" id="btn-star" onclick="toggleStar()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        Star
+      </button>
+      <button class="btn" id="btn-read" onclick="toggleRead()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+        Mark read
+      </button>
     </div>
-    <div id="reader-inner" style="display:none">
+    <div id="reader-inner">
       <div class="reader-header" id="reader-header"></div>
-      <div class="reader-scroll" id="reader-body"></div>
-      <div class="reader-footer">
-        <button class="btn btn-primary" onclick="openArticle()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-          Open article
-        </button>
-        <button class="btn" id="btn-full" onclick="loadFullArticle()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
-          Full article
-        </button>
-        <button class="btn btn-star" id="btn-star" onclick="toggleStar()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-          Star
-        </button>
-        <button class="btn" id="btn-read" onclick="toggleRead()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-          Mark read
-        </button>
-      </div>
+      <div class="reader-body" id="reader-body"></div>
     </div>
   </div>
 
@@ -733,7 +410,7 @@
 
 <!-- Add Feed modal -->
 <div class="modal-overlay" id="modal" onclick="if(event.target===this) closeModal()">
-  <div class="glass modal" onclick="event.stopPropagation()">
+  <div class="modal" onclick="event.stopPropagation()">
     <h2>Add a feed</h2>
     <p class="hint">Paste the URL of an RSS or Atom feed. Try <em>https://hnrss.org/frontpage</em> or a site's /feed or /rss link.</p>
     <div class="field">
@@ -765,7 +442,7 @@
 
 <!-- Folder name / rename modal -->
 <div class="modal-overlay" id="folder-modal" onclick="if(event.target===this)closeFolderModal()">
-  <div class="glass modal" onclick="event.stopPropagation()">
+  <div class="modal" onclick="event.stopPropagation()">
     <h2 id="fm-title">Folder</h2>
     <div class="field" id="fm-input-group">
       <label id="fm-label">Name</label>
@@ -1035,6 +712,37 @@ function firstText(el, names) {
   return '';
 }
 
+// Picture addresses a feed item names itself: media:content, media:thumbnail or an enclosure,
+// largest first.
+function mediaUrls(el) {
+  const isImage = m => m.localName === 'thumbnail' || m.getAttribute('medium') === 'image' ||
+    /^image\//.test(m.getAttribute('type') || '') ||
+    (!m.getAttribute('type') && !m.getAttribute('medium') && /\.(jpe?g|png|webp|gif)(\?|$)/i.test(m.getAttribute('url') || ''));
+  return ['media:content', 'media:thumbnail', 'enclosure']
+    .flatMap(n => [...el.getElementsByTagName(n)])
+    .filter(m => m.getAttribute('url') && isImage(m))
+    .sort((a, b) => (+b.getAttribute('width') || 0) - (+a.getAttribute('width') || 0))
+    .map(m => m.getAttribute('url'));
+}
+
+// The picture for an article: one the feed names, otherwise the first real one in its text.
+function feedImage(urls, htmlParts) {
+  const named = urls.map(imageUrl).find(Boolean);
+  if (named) return named;
+  for (const html of htmlParts) {
+    if (!/<img/i.test(html || '')) continue;
+    const doc = new DOMParser().parseFromString(html, 'text/html');   // inert: loads and runs nothing
+    for (const img of doc.querySelectorAll('img[src]')) {
+      const tiny = ['width', 'height'].some(k => img.hasAttribute(k) && parseInt(img.getAttribute(k), 10) < 50);
+      const src = imageUrl(img.getAttribute('src'));
+      if (src && !tiny) return src;   // tiny ones are tracking pixels and icons
+    }
+  }
+  return '';
+}
+// The site is served over https, where http pictures are blocked
+function imageUrl(s) { return webUrl(s).replace(/^http:/i, 'https:'); }
+
 function parseFeed(xmlText) {
   // Handle rss2json.com JSON response
   if (xmlText.trim().startsWith('{')) {
@@ -1048,6 +756,7 @@ function parseFeed(xmlText) {
             link: it.link || it.guid || '',
             summary: it.description || it.content || '',
             date: it.pubDate || '',
+            image: feedImage([it.enclosure && /image/.test(it.enclosure.type || '') && it.enclosure.link, it.enclosure && it.enclosure.thumbnail, it.thumbnail], [it.content, it.description]),
           })),
         };
       }
@@ -1078,6 +787,7 @@ function parseFeed(xmlText) {
       link,
       summary: firstText(el, ['description', 'summary', 'content', 'content:encoded']),
       date: firstText(el, ['pubDate', 'published', 'updated', 'dc:date']),
+      image: feedImage(mediaUrls(el), ['content:encoded', 'content', 'description', 'summary'].map(n => firstText(el, [n]))),
     };
   });
 
@@ -1145,6 +855,7 @@ async function refreshAll() {
             title: it.title || '(untitled)',
             summary: stripHTML(it.summary).slice(0, 4000),
             url: link,
+            image: it.image,
             date: Date.parse(it.date) || null,
           });
         }
@@ -1244,7 +955,7 @@ function renderSidebar() {
 
   document.getElementById('views-nav').innerHTML = views.map(v => `
     <div class="nav-item ${currentView === v.key ? 'active' : ''}" onclick="setView('${v.key}')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color:var(--accent-light)">${v.icon}</svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="nav-icon">${v.icon}</svg>
       ${v.label}
       ${v.count > 0 ? `<span class="badge">${v.count}</span>` : ''}
     </div>`).join('');
@@ -1280,14 +991,14 @@ function renderSidebar() {
           <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/>
         </svg>
         <span class="folder-label">${esc(folderName)}</span>
-        ${folderUnread > 0 ? `<span class="badge-new">${folderUnread}</span>` : ''}
-        <button class="folder-rename" title="Rename folder" onclick="renameFolder(event,${jsArg(folderName)})">
+        ${folderUnread > 0 ? `<span class="badge">${folderUnread}</span>` : ''}
+        <button class="row-btn folder-rename" title="Rename folder" onclick="renameFolder(event,${jsArg(folderName)})">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="11" height="11"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
         </button>
       </div>
       <div class="folder-feeds" style="${collapsed ? 'display:none' : ''}">
         ${folderFeeds.map(f => renderFeedItem(f)).join('')}
-        ${folderFeeds.length === 0 ? `<div style="padding:4px 8px;font-size:11px;color:var(--text-muted)">Drop a feed here</div>` : ''}
+        ${folderFeeds.length === 0 ? `<div class="folder-empty">Drop a feed here</div>` : ''}
       </div>`;
   }
 
@@ -1301,7 +1012,23 @@ function renderSidebar() {
   </div>`;
 
   document.getElementById('feed-nav').innerHTML = html ||
-    `<div style="padding:6px 10px;font-size:12px;color:var(--text-muted)">No feeds yet</div>`;
+    `<div class="folder-empty">No feeds yet</div>`;
+}
+
+// The site's icon, or a colored square when it has none
+function feedIcon(url, color) {
+  return `<img class="feed-favicon" src="${faviconUrl(url)}" alt="" data-color="${esc(color)}" onerror="iconFallback(this)">`;
+}
+function iconFallback(img) {
+  const dot = document.createElement('i');
+  dot.className = 'dot';
+  dot.style.background = img.dataset.color;
+  img.replaceWith(dot);
+}
+// Pictures that fail to load are taken out, so the row falls back to its text-only form
+function imageFailed(img) {
+  img.closest('.article-item')?.classList.remove('has-img');
+  img.remove();
 }
 
 function renderFeedItem(f) {
@@ -1312,18 +1039,17 @@ function renderFeedItem(f) {
          draggable="true"
          ondragstart="feedDragStart(event,${jsArg(f.id)})"
          ondragend="feedDragEnd(event)">
-      <img class="feed-favicon" src="${faviconUrl(f.url)}" alt=""
-           onerror="this.style.display='none';this.insertAdjacentHTML('afterend','<div class=\\'dot\\' style=\\'background:${esc(f.color)}\\'></div>')">
+      ${feedIcon(f.url, f.color)}
       <span class="feed-name">${esc(f.name)}</span>
       ${failedFeeds.has(f.id) ? `<svg title="Failed to load" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="2" width="12" height="12" style="flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>` : ''}
-      ${unread > 0 ? `<span class="badge-new" title="${unread} unread">${unread}</span>` : ''}
-      <button class="feed-folder-btn" title="Move to folder" onclick="assignFolder(event,${jsArg(f.id)})">
+      ${unread > 0 ? `<span class="badge" title="${unread} unread">${unread}</span>` : ''}
+      <button class="row-btn" title="Move to folder" onclick="assignFolder(event,${jsArg(f.id)})">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="11" height="11"><path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z"/></svg>
       </button>
-      <button class="feed-more" title="Feed options" aria-label="Options for ${esc(f.name)}" onclick="assignFolder(event,${jsArg(f.id)})">
+      <button class="row-btn feed-more" title="Feed options" aria-label="Options for ${esc(f.name)}" onclick="assignFolder(event,${jsArg(f.id)})">
         <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
       </button>
-      <button class="feed-remove" title="Remove feed" onclick="removeFeed(event,${jsArg(f.id)})">&times;</button>
+      <button class="row-btn feed-remove" title="Remove feed" onclick="removeFeed(event,${jsArg(f.id)})">&times;</button>
     </div>`;
 }
 
@@ -1340,41 +1066,33 @@ function renderList() {
   document.getElementById('list-count').textContent = list.length + ' items';
 
   document.getElementById('article-list').innerHTML = list.map(a => `
-    <div class="article-item ${a.unread ? 'unread' : ''} ${a.id === currentId ? 'selected' : ''}"
-         onclick="selectArticle(${jsArg(a.id)})">
-      <div class="item-source" style="color:color-mix(in srgb, ${esc(a.feedColor)} var(--source-mix), var(--source-base))"><img class="item-favicon" src="${faviconUrl(a.feedUrl)}" alt="" onerror="this.style.display='none'">${esc(a.feedName)}</div>
-      <div class="item-title">${esc(a.title)}</div>
-      <div class="item-footer">
-        ${a.unread ? '<div class="unread-dot"></div>' : ''}
-        <span class="item-time">${esc(relativeTime(a.date))}</span>
+    <div class="article-item ${a.unread ? 'unread' : ''} ${a.image ? 'has-img' : ''}" role="button" tabindex="0"
+         data-id="${esc(a.id)}" onclick="selectArticle(${jsArg(a.id)})">
+      <div class="item-main">
+        <div class="item-source">${feedIcon(a.feedUrl, a.feedColor)}<span>${esc(a.feedName)}</span><time>${esc(relativeTime(a.date))}</time>${a.unread ? '<i class="unread-dot" title="Unread"></i>' : ''}</div>
+        <div class="item-title">${esc(a.title)}</div>
+        ${a.summary ? `<div class="item-snip">${esc(a.summary.slice(0, 280))}</div>` : ''}
       </div>
+      ${a.image ? `<img class="item-thumb" src="${esc(a.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="imageFailed(this)">` : ''}
     </div>`).join('') ||
     (() => {
-      if (refreshing) return `<div style="padding:32px 18px;font-size:13px;color:var(--text-muted);text-align:center;">Loading…</div>`;
+      if (refreshing) return `<div class="list-note">Loading…</div>`;
       const feedId = currentView.startsWith('feed:') ? currentView.slice(5) : null;
       if (feedId && failedFeeds.has(feedId)) {
         const f = feeds.find(x => x.id === feedId);
-        return `<div style="padding:32px 18px;text-align:center;">
-          <svg viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="1.5" width="32" height="32" style="margin-bottom:10px;opacity:0.7"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-          <div style="font-size:13px;color:var(--text-secondary);margin-bottom:4px">Couldn't load ${esc(f ? f.name : 'this feed')}</div>
-          <div style="font-size:11.5px;color:var(--text-muted)">Check your connection or try refreshing.</div>
-        </div>`;
+        return `<div class="list-note"><strong>Couldn't load ${esc(f ? f.name : 'this feed')}</strong>Check your connection or try refreshing.</div>`;
       }
-      return `<div style="padding:32px 18px;font-size:13px;color:var(--text-muted);text-align:center;">No articles</div>`;
+      return `<div class="list-note">No articles</div>`;
     })();
 }
 
 function renderReader(a) {
-  document.getElementById('reader-empty').style.display = 'none';
-  const inner = document.getElementById('reader-inner');
-  inner.style.display = 'flex';
 
   document.getElementById('reader-header').innerHTML = `
     <div class="reader-feed">${esc(a.feedName)}</div>
-    <div class="reader-title anim" onclick="openArticle()" title="Open article" style="cursor:pointer">${esc(a.title)}</div>
-    <div class="reader-meta">
-      <span class="reader-date">${esc(relativeTime(a.date))}</span>
-    </div>`;
+    <div class="reader-title" onclick="openArticle()" title="Open article">${esc(a.title)}</div>
+    <div class="reader-date">${esc(relativeTime(a.date))}</div>
+    ${a.image ? `<img class="reader-hero" id="reader-hero" src="${esc(a.image)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}`;
 
   const paras = (a.summary || '').split(/\n{2,}/).filter(Boolean);
   const html = paras.length
@@ -1382,11 +1100,15 @@ function renderReader(a) {
     : `<p>${esc(a.summary || 'No preview text in this feed. Use “Open article” to read the full story.')}</p>`;
   const body = document.getElementById('reader-body');
   body.innerHTML = html;
-  body.scrollTop = 0;
+  scrollReaderToTop();
 
   const fullBtn = document.getElementById('btn-full');
   if (fullBtn) { fullBtn.dataset.mode = ''; fullBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg> Full article'; fullBtn.disabled = false; }
 
+  renderReaderButtons(a);
+}
+
+function renderReaderButtons(a) {
   const star = document.getElementById('btn-star');
   if (a.starred) {
     star.classList.add('starred');
@@ -1416,12 +1138,14 @@ async function loadFullArticle() {
   // Toggle back to RSS summary
   if (btn.dataset.mode === 'full') {
     btn.dataset.mode = '';
+    const hero = document.getElementById('reader-hero');
+    if (hero) hero.hidden = false;
     btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg> Full article';
     const paras = (a.summary || '').split(/\n{2,}/).filter(Boolean);
     body.innerHTML = paras.length
       ? paras.map(p => `<p>${esc(p)}</p>`).join('')
       : `<p>${esc(a.summary || 'No preview text in this feed. Use "Open article" to read the full story.')}</p>`;
-    body.scrollTop = 0;
+    scrollReaderToTop();
     return;
   }
 
@@ -1448,8 +1172,10 @@ async function loadFullArticle() {
     const parsed = new Readability(doc).parse();
     if (!parsed || !parsed.content) throw new Error('Could not extract article content');
 
+    const hero = document.getElementById('reader-hero');
+    if (hero && /<img/i.test(parsed.content)) hero.hidden = true;   // the article brings its own pictures
     body.innerHTML = `<div class="full-article">${DOMPurify.sanitize(parsed.content, { ADD_ATTR: ['target'], FORBID_TAGS: ['style', 'form'], FORBID_ATTR: ['style'] })}</div>`;
-    body.scrollTop = 0;
+    scrollReaderToTop();
     btn.disabled = false;
     btn.dataset.mode = 'full';
     btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 00-4-4H4"/></svg> RSS view';
@@ -1459,22 +1185,27 @@ async function loadFullArticle() {
     btn.disabled = false;
     btn.innerHTML = origLabel;
     const note = document.createElement('p');
-    note.style.cssText = 'color:var(--pane-muted);font-size:12px;margin-bottom:12px;';
+    note.className = 'reader-note';
     note.textContent = 'Could not load the full article (' + (e.message || 'unknown error') + '). It may be behind a paywall; use “Open article” to read it on the site.';
     body.prepend(note);
   }
 }
 
+function scrollReaderToTop() { document.getElementById('reader-inner').scrollTop = 0; }
+
+function setReaderOpen(open) {
+  document.getElementById('reader').classList.toggle('reader-open', open);
+  document.getElementById('list-pane').inert = open;   // keep the keyboard out of the covered list
+}
+
 function resetReader() {
   currentId = null;
-  document.getElementById('reader-empty').style.display = '';
-  document.getElementById('reader-inner').style.display = 'none';
+  setReaderOpen(false);
 }
 
 // ── Actions ──────────────────────────────────────────────────
 
 // ── Mobile sidebar + reader panels ───────────────────────────
-function isMobile() { return window.innerWidth <= 768; }
 function openSidebar() {
   document.getElementById('sidebar').classList.add('sidebar-open');
   document.getElementById('sidebar-backdrop').classList.add('open');
@@ -1483,10 +1214,12 @@ function closeSidebar() {
   document.getElementById('sidebar').classList.remove('sidebar-open');
   document.getElementById('sidebar-backdrop').classList.remove('open');
 }
-function closeMobileReader() {
-  document.getElementById('reader').classList.remove('reader-open');
-  currentId = null;
+function closeReader() {
+  const id = currentId;
+  resetReader();
   renderList();
+  const row = [...document.querySelectorAll('.article-item')].find(el => el.dataset.id === id);
+  if (row) row.focus({ preventScroll: true });
 }
 
 function selectArticle(id) {
@@ -1494,14 +1227,15 @@ function selectArticle(id) {
   const a = articles.find(x => x.id === id);
   if (a && a.unread) { a.unread = false; patchState(a.id, { read: true }); }
   renderAll();
-  if (isMobile()) document.getElementById('reader').classList.add('reader-open');
+  setReaderOpen(true);
 }
 
 function setView(view) {
   currentView = view;
   resetReader();
   renderAll();
-  if (isMobile()) closeSidebar();
+  document.getElementById('article-list').scrollTop = 0;
+  closeSidebar();
 }
 
 function setFilter(f, btn) {
@@ -1517,7 +1251,9 @@ function toggleStar() {
   a.starred = !a.starred;
   patchState(a.id, { starred: a.starred });
   saveStars([a]);
-  renderAll();
+  renderSidebar();
+  renderList();
+  renderReaderButtons(a);   // leaves the text and scroll position alone
 }
 
 function toggleRead() {
@@ -1525,7 +1261,9 @@ function toggleRead() {
   if (!a) return;
   a.unread = !a.unread;
   patchState(a.id, { read: !a.unread });
-  renderAll();
+  renderSidebar();
+  renderList();
+  renderReaderButtons(a);   // leaves the text and scroll position alone
 }
 
 function openArticle() {
@@ -1688,67 +1426,20 @@ function removeFeed(ev, id) {
 
 // ── Keyboard: Esc closes modal ───────────────────────────────
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { closeModal(); closeFolderModal(); }
+  if (e.key === 'Escape') {
+    if (document.querySelector('.modal-overlay.open')) { closeModal(); closeFolderModal(); }
+    else if (document.getElementById('sidebar').classList.contains('sidebar-open')) closeSidebar();
+    else if (currentId) closeReader();
+  }
+  if (e.key === 'Enter' && e.target.classList?.contains('article-item')) e.target.click();
   if (e.key === 'Enter' && document.getElementById('modal').classList.contains('open')) submitFeed();
   if (e.key === 'Enter' && document.getElementById('folder-modal').classList.contains('open')) confirmFolderModal();
-});
-
-// ── Resizable columns ────────────────────────────────────────
-const RKEY = 'glassrss.widths.v1';
-function loadWidths() { try { return JSON.parse(localStorage.getItem(RKEY)) || {}; } catch(e) { return {}; } }
-function saveWidths(w) { try { localStorage.setItem(RKEY, JSON.stringify(w)); } catch(e) {} }
-function applyWidths() {
-  const w = loadWidths();
-  if (w.sidebar) document.getElementById('sidebar').style.width = w.sidebar + 'px';
-  if (w.list)    document.querySelector('.list-pane').style.width = w.list + 'px';
-}
-
-let _rDragging = null, _rStartX = 0, _rStartW = 0;
-
-document.addEventListener('mousedown', e => {
-  const h = e.target.closest('.resize-handle');
-  if (!h) return;
-  e.preventDefault();
-  _rDragging = h.id;
-  _rStartX = e.clientX;
-  _rStartW = (h.id === 'resize-1'
-    ? document.getElementById('sidebar')
-    : document.querySelector('.list-pane')
-  ).offsetWidth;
-  h.classList.add('dragging');
-  document.body.style.cursor = 'col-resize';
-  document.body.style.userSelect = 'none';
-});
-
-document.addEventListener('mousemove', e => {
-  if (!_rDragging) return;
-  const delta = e.clientX - _rStartX;
-  const w = loadWidths();
-  if (_rDragging === 'resize-1') {
-    const nw = Math.max(160, Math.min(340, _rStartW + delta));
-    document.getElementById('sidebar').style.width = nw + 'px';
-    w.sidebar = nw;
-  } else {
-    const nw = Math.max(200, Math.min(520, _rStartW + delta));
-    document.querySelector('.list-pane').style.width = nw + 'px';
-    w.list = nw;
-  }
-  saveWidths(w);
-});
-
-document.addEventListener('mouseup', () => {
-  if (!_rDragging) return;
-  document.querySelectorAll('.resize-handle').forEach(h => h.classList.remove('dragging'));
-  document.body.style.cursor = '';
-  document.body.style.userSelect = '';
-  _rDragging = null;
 });
 
 // ── Boot ─────────────────────────────────────────────────────
 feeds = loadFeeds();
 customFolders = loadCustomFolders();
 articles = archivedStars(new Set()).sort((a, b) => (b.date || 0) - (a.date || 0));
-applyWidths();
 renderAll();
 setStatus('Loading feeds…', true);
 refreshAll();
